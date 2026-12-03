@@ -4,7 +4,6 @@
 
 import { useCallback, useMemo, useState } from "react";
 import Icon from "@/components/Icon";
-import { DotLoader } from "@/components/ai/AiBadge";
 import PrepView from "@/components/prep/PrepView";
 import CoordinationView from "@/components/room/CoordinationView";
 import DeskRoom from "@/components/room/desk/DeskRoom";
@@ -13,6 +12,8 @@ import InvitePanel from "@/components/room/InvitePanel";
 import MembersCard from "@/components/room/MembersCard";
 import { RoomContext, type Room } from "@/components/room/RoomContext";
 import TripHeader from "@/components/room/TripHeader";
+import StateNotice from "@/components/shell/StateNotice";
+import { btnPrimary, LinkButton } from "@/components/shell/ui";
 import { ghostButton, muted, secondaryButton } from "@/components/styles";
 import { coordinate } from "@/lib/coordinate";
 import { errorMessage } from "@/lib/db";
@@ -60,14 +61,12 @@ export default function TripRoom({ tripId, me, created }: { tripId: string; me: 
 
   if (!room) {
     return error ? (
-      <div className="space-y-3 rounded-2xl border border-(--error) bg-surface p-4">
-        <p role="alert" className="text-[15px] leading-[1.55] text-(--error)">{error}</p>
-        <button type="button" className={`${secondaryButton} min-h-11 w-full`} onClick={refresh}>다시 시도</button>
-      </div>
+      <StateNotice icon="clock" title="여행방을 불러오지 못했어요" desc="인터넷 연결을 확인하고 다시 시도해 주세요.">
+        <button type="button" className={`${btnPrimary} w-36`} onClick={refresh}>다시 시도</button>
+        <LinkButton href="/" variant="secondary" className="w-36">내 여행으로</LinkButton>
+      </StateNotice>
     ) : (
-      <div className="flex min-h-[50svh] items-center justify-center">
-        <DotLoader />
-      </div>
+      <StateNotice loading title="여행방을 불러오는 중이에요" />
     );
   }
 

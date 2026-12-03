@@ -2,11 +2,12 @@
 // - 로그인 안 했으면 로그인 → 다시 이 주소로 돌아온다
 // - 참여 전이면 참여하기, 참여했으면 여행방을 보여준다
 
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import JoinCard from "@/components/room/JoinCard";
 import TripRoom from "@/components/room/TripRoom";
-import { h1, muted, primaryButton } from "@/components/styles";
+import SetHeader from "@/components/shell/SetHeader";
+import StateNotice from "@/components/shell/StateNotice";
+import { LinkButton } from "@/components/shell/ui";
 import { previewTrip } from "@/lib/db";
 import { requireProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
@@ -23,11 +24,10 @@ export default async function TripPage({ params, searchParams }: PageProps<"/t/[
   const preview = await previewTrip(supabase, code).catch(() => null);
   if (!preview) {
     return (
-      <div className="space-y-4">
-        <h1 className={h1}>여행을 찾을 수 없어요</h1>
-        <p className={muted}>초대 링크가 잘못됐거나 방장이 방을 삭제했어요.</p>
-        <Link href="/" className={primaryButton}>내 여행으로</Link>
-      </div>
+      <StateNotice icon="trip" title="여행을 찾을 수 없어요" desc="링크가 잘못됐거나 방장이 여행방을 지웠을 수 있어요. 방장에게 링크를 다시 받아 주세요.">
+        <SetHeader crumbs={["여행을 찾을 수 없음"]} />
+        <LinkButton href="/" className="w-36">내 여행으로</LinkButton>
+      </StateNotice>
     );
   }
 
