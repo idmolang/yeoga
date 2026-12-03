@@ -1,11 +1,13 @@
 "use client";
 
-// 회원 탈퇴: 내가 방장인 방마다 "삭제" 또는 "방장 넘기기"를 고르게 하고, 마지막으로 한 번 더 확인받는다.
+// 회원 탈퇴: 내가 방장인 방마다 "방장 넘기기" 또는 "방 삭제"를 고르게 하고, 마지막으로 한 번 더 확인받는다.
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import FieldError from "@/components/FieldError";
-import { card, dangerButton, fieldLabel, ghostButton, h2, input, muted, subtleBox } from "@/components/styles";
+import FigmaIcon from "@/components/room/desk/FigmaIcon";
+import SettingCard from "@/components/me/SettingCard";
+import { btnDanger, fieldHint, fieldInput, fieldLabel } from "@/components/shell/ui";
 import { deleteAccount, errorMessage } from "@/lib/db";
 import { createClient } from "@/lib/supabase/client";
 import { useValidation } from "@/lib/validation";
@@ -17,22 +19,25 @@ export interface HostedTrip {
 }
 
 const DELETE = "delete";
+const PASS = "pass";
 
 export default function WithdrawSection({ hosted }: { hosted: HostedTrip[] }) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const v = useValidation("withdraw");
-  const [open, setOpen] = useState(false);
-  // 방마다 고른 처리: "delete" 또는 새 방장의 user_id (참여자가 없으면 삭제뿐이라 미리 정해 둔다)
-  const [choices, setChoices] = useState<Record<string, string>>(() =>
-    Object.fromEntries(hosted.filter((t) => t.others.length === 0).map((t) => [t.id, DELETE])),
-  );
+  // 방마다 고른 처리: 삭제 / 넘기기 (참여자가 없으면 삭제뿐이라 미리 정해 둔다)
+  const [mode, setMode] = useState<Record<string, string>>(() => Object.fromEntries(hosted.filter((t) => t.others.length === 0).map((t) => [t.id, DELETE])));
+  const [newHost, setNewHost] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+
+  const choices = Object.fromEntries(hosted.map((t) => [t.id, mode[t.id] === DELETE ? DELETE : mode[t.id] === PASS ? (newHost[t.id] ?? "") : ""]));
+  const allChosen = hosted.every((t) => choices[t.id]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!v.validate(e.currentTarget)) return;
+    if (!allChosen) return setError("모든 방을 골라야 탈퇴할 수 있어요.");
     const deleting = hosted.filter((t) => choices[t.id] === DELETE).map((t) => t.name);
     const lines = ["정말 탈퇴할까요? 되돌릴 수 없어요."];
     if (deleting.length > 0) lines.push(`삭제되는 방: ${deleting.join(", ")}`);
@@ -52,71 +57,59 @@ export default function WithdrawSection({ hosted }: { hosted: HostedTrip[] }) {
     router.refresh();
   };
 
+  const optionCls = (on: boolean, disabled?: boolean) =>
+    `flex h-14 min-w-0 flex-1 items-center gap-2 rounded-xl px-4 text-sm font-medium leading-[1.6] ${disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"} ${on ? "border-[1.5px] border-(--f-brand) bg-(--f-brand-50) text-(--f-brand)" : "border border-(--f-line) bg-(--f-card)"} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--f-brand)`;
+
   return (
-    <section className={card} aria-labelledby="withdraw-title">
-      <h2 id="withdraw-title" className={h2}>
-        회원 탈퇴
-      </h2>
-      {!open ? (
-        <>
-          <p className={muted}>탈퇴하면 내 정보와 응답이 삭제되고 되돌릴 수 없어요.</p>
-          <button type="button" className={dangerButton} onClick={() => setOpen(true)}>
-            탈퇴하기
-          </button>
-        </>
-      ) : (
-        <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className="space-y-4">
-          <ul className={`${subtleBox} list-inside list-disc space-y-1`}>
-            <li>닉네임·프로필 사진, 내 응답·의견·좋아요, 개인 준비물이 삭제돼요.</li>
-            <li>다른 사람과 연결된 지출·정산 기록은 남고, 내 이름은 &quot;탈퇴한 사용자&quot;로 보여요.</li>
-            <li>내가 방장인 방은 아래에서 정해 주세요.</li>
-          </ul>
-
-          {hosted.map((t) => (
-            <div key={t.id} className="space-y-1">
-              <label className="block space-y-1">
-                <span className={fieldLabel}>
-                  &quot;{t.name}&quot; 방 <span className="font-normal text-text-tertiary">(내가 방장)</span>
-                </span>
-                <select
-                  {...v.field(`trip-${t.id}`)}
-                  className={input}
-                  required
-                  data-msg-required="방을 삭제할지 방장을 넘길지 골라 주세요."
-                  value={choices[t.id] ?? ""}
-                  onChange={(e) => setChoices((prev) => ({ ...prev, [t.id]: e.target.value }))}
-                >
-                  <option value="" disabled>
-                    선택
-                  </option>
-                  <option value={DELETE}>방 삭제 (모든 참여자의 기록이 지워져요)</option>
-                  {t.others.map((m) => (
-                    <option key={m.userId} value={m.userId}>
-                      {m.name}님에게 방장 넘기기
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <FieldError id={v.errorId(`trip-${t.id}`)} message={v.errors[`trip-${t.id}`]} />
-              {t.others.length === 0 && <p className={muted}>다른 참여자가 없어서 방이 삭제돼요.</p>}
-            </div>
-          ))}
-
-          {error && (
-            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-              {error}
+    <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} aria-label="회원 탈퇴">
+      <SettingCard
+        title="회원 탈퇴"
+        desc="탈퇴하면 닉네임, 프로필 사진, 내가 남긴 응답이 바로 지워지고 되돌릴 수 없어요. 내가 방장인 여행방은 어떻게 할지 먼저 골라 주세요."
+        footer={
+          <>
+            <p role={error ? "alert" : undefined} className={`flex-1 ${error ? "text-xs text-(--f-err)" : fieldHint}`}>
+              {error || (hosted.length === 0 ? "탈퇴하면 바로 지워져요." : allChosen ? "모든 방을 골랐어요." : "모든 방을 골라야 탈퇴할 수 있어요.")}
             </p>
-          )}
-          <div className="flex gap-2">
-            <button type="submit" disabled={pending} className={`${dangerButton} border border-red-300 dark:border-red-900`}>
-              {pending ? "탈퇴하는 중…" : "탈퇴하기"}
-            </button>
-            <button type="button" className={ghostButton} onClick={() => setOpen(false)} disabled={pending}>
-              취소
-            </button>
-          </div>
-        </form>
-      )}
-    </section>
+            <button type="submit" disabled={pending || !allChosen} className={`${btnDanger} w-[150px]`}>{pending ? "탈퇴하는 중…" : "탈퇴하기"}</button>
+          </>
+        }
+      >
+        {hosted.map((t) => {
+          const solo = t.others.length === 0;
+          const m = mode[t.id];
+          return (
+            <fieldset key={t.id} className="flex flex-col gap-3 pt-2">
+              <legend className="sr-only">{t.name}</legend>
+              <div className="flex items-center gap-2 text-sm leading-[1.6]">
+                <span className="min-w-0 flex-1 truncate font-bold">{t.name}</span>
+                <span className="text-xs text-(--f-mute)">{solo ? "1명 (나만 있어요)" : `${t.others.length + 1}명`}</span>
+              </div>
+              <div className="flex gap-3">
+                <label className={optionCls(m === PASS, solo)}>
+                  <input type="radio" className="sr-only" name={`mode-${t.id}`} disabled={solo} checked={m === PASS} onChange={() => setMode((p) => ({ ...p, [t.id]: PASS }))} />
+                  {m === PASS && <FigmaIcon name="check" size={16} />}방장 넘기기
+                </label>
+                <label className={optionCls(m === DELETE)}>
+                  <input type="radio" className="sr-only" name={`mode-${t.id}`} checked={m === DELETE} onChange={() => setMode((p) => ({ ...p, [t.id]: DELETE }))} />
+                  {m === DELETE && <FigmaIcon name="check" size={16} />}방 삭제
+                </label>
+              </div>
+              {m === PASS && (
+                <div className="flex flex-col gap-2">
+                  <label htmlFor={`newhost-${t.id}`} className={fieldLabel}>새 방장</label>
+                  <select id={`newhost-${t.id}`} {...v.field(`trip-${t.id}`)} className={fieldInput} required data-msg-required="새 방장을 골라 주세요." value={newHost[t.id] ?? ""} onChange={(e) => setNewHost((p) => ({ ...p, [t.id]: e.target.value }))}>
+                    <option value="" disabled>선택</option>
+                    {t.others.map((o) => <option key={o.userId} value={o.userId}>{o.name}</option>)}
+                  </select>
+                  <FieldError id={v.errorId(`trip-${t.id}`)} message={v.errors[`trip-${t.id}`]} />
+                </div>
+              )}
+              {m === DELETE && <p className={fieldHint}>{solo ? "다른 참여자가 없어서 방 삭제만 고를 수 있어요." : "방을 지우면 참여자 모두의 응답과 준비 내용도 함께 지워져요."}</p>}
+            </fieldset>
+          );
+        })}
+        {hosted.length === 0 && <p className="text-sm leading-[1.6] text-(--f-sub)">내가 방장인 여행방이 없어요. 바로 탈퇴할 수 있어요.</p>}
+      </SettingCard>
+    </form>
   );
 }

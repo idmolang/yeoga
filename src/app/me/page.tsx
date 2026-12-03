@@ -1,11 +1,8 @@
 // 내 정보: 이름 수정, 로그아웃, 회원 탈퇴
 
-import Reveal from "@/components/Reveal";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import ProfileForm from "@/components/me/ProfileForm";
-import WithdrawSection, { type HostedTrip } from "@/components/me/WithdrawSection";
-import { card, h1, h2, muted, secondaryButton } from "@/components/styles";
+import MeView from "@/components/me/MeView";
+import type { HostedTrip } from "@/components/me/WithdrawSection";
 import { requireProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 
@@ -36,34 +33,5 @@ export default async function MePage() {
     others: (others ?? []).filter((m) => m.trip_id === t.id).map((m) => ({ userId: m.user_id, name: m.display_name })),
   }));
 
-  return (
-    <div className="space-y-6">
-      <header className="page-heading">
-        <h1 className={h1}>내 정보</h1>
-        <p className={muted}>
-          여가가 가진 내 정보는 닉네임·프로필 사진뿐이에요.{" "}
-          <Link href="/privacy" className="underline">
-            개인정보 안내
-          </Link>
-        </p>
-      </header>
-
-      <div className="profile-card">
-        <ProfileForm userId={user.id} name={profile.name} avatarUrl={profile.avatar_url} />
-      </div>
-
-      <Reveal as="section" className={card}>
-        <h2 className={h2}>로그아웃</h2>
-        <form action="/auth/signout" method="post">
-          <button type="submit" className={secondaryButton}>
-            로그아웃
-          </button>
-        </form>
-      </Reveal>
-
-      <Reveal>
-        <WithdrawSection hosted={hosted} />
-      </Reveal>
-    </div>
-  );
+  return <MeView userId={user.id} name={profile.name} provider={String(user.app_metadata?.provider ?? "")} hosted={hosted} />;
 }

@@ -1,46 +1,74 @@
-import PageHeading from "@/components/PageHeading";
-// 개인정보 안내 (로그인 전에도 볼 수 있다)
+// 개인정보 안내 (로그인 전에도 볼 수 있다). Figma 남은 화면 v2 / 개인정보 안내
+// 실제 저장 내용과 맞춘다: 로그인 계정의 이메일도 로그인 서버(Supabase)에 저장되므로 그대로 적는다.
 
-import Reveal from "@/components/Reveal";
 import Link from "next/link";
-import { muted } from "@/components/styles";
+import ShellPanel, { PanelFrame, PanelInfo } from "@/components/shell/Panel";
+import { ScreenTitle } from "@/components/shell/ui";
 
-export const metadata = { title: "개인정보 안내" };
+export const metadata = { title: "개인정보 처리 안내" };
 
-const ROWS: [string, string][] = [
-  ["받는 정보", "소셜 로그인(구글·카카오)의 닉네임과 프로필 사진. 이메일·연락처·계좌번호는 받지 않아요."],
-  ["사용 목적", "여행방에서 참여자를 알아볼 수 있게 이름을 보여주는 것. 그 밖의 목적(광고, 제3자 제공)에는 쓰지 않아요."],
-  ["직접 적는 정보", "방마다 정하는 표시 이름, 응답(날짜·예산·스타일), 지출·정산 기록은 같은 방 참여자에게만 보여요."],
-  ["보관 기간", "탈퇴할 때까지 보관하고, 탈퇴하면 아래 기준으로 삭제해요."],
+const SECTIONS: { id: string; title: string; body: string[] }[] = [
+  {
+    id: "collect",
+    title: "모으는 정보",
+    body: [
+      "로그인할 때 받은 닉네임과 프로필 사진을 모아요. 이 둘이 여행방에서 친구들에게 보여요.",
+      "로그인 계정의 이메일도 로그인 확인용으로 로그인 서버에 저장돼요. 여행방에는 보이지 않고, 다른 곳에 쓰지 않아요. (카카오 로그인은 이메일 제공에 동의하지 않으면 저장되지 않아요.)",
+      "여행 설문 응답(가능한 날짜, 희망 예산 구간 등)과 지출·정산 기록은 여행방 안에서만 써요.",
+    ],
+  },
+  { id: "use", title: "쓰는 곳", body: ["친구들이 여행방에서 서로를 알아보고, 응답을 모아 정리해 보여 주는 데 써요. 광고나 다른 목적으로 쓰지 않아요."] },
+  {
+    id: "store",
+    title: "저장하는 곳",
+    body: ["데이터는 Supabase에 저장하고, 웹 서비스는 Vercel로 운영해요. 로그인은 Kakao·Google 계정으로 해요. 이 회사들의 서버가 해외에 있어 개인정보가 국외로 옮겨질 수 있어요(국외 이전)."],
+  },
+  {
+    id: "keep",
+    title: "보관 기간",
+    body: [
+      "탈퇴할 때까지 보관하고, 탈퇴하면 바로 지워요. 닉네임·프로필 사진·이메일(로그인 정보)과 내 응답·의견·좋아요, 개인 준비물이 삭제돼요.",
+      "내가 방장인 방은 삭제하거나 다른 참여자에게 넘길 수 있어요. 다른 사람과 연결된 지출·정산 기록은 남기되 내 이름은 \"탈퇴한 사용자\"로 바뀌어요.",
+    ],
+  },
+  { id: "rights", title: "내 권리", body: ["내 정보에서 이름을 바꾸거나 탈퇴해 언제든 정보를 지울 수 있어요."] },
+  { id: "contact", title: "문의", body: ["[운영자 이메일]"] },
 ];
 
 export default function PrivacyPage() {
   return (
-    <div className="space-y-6">
-      <PageHeading eyebrow="안심하고 함께해요" title="개인정보 처리 안내" description="여가는 꼭 필요한 정보만 받아요." icon="shield" />
-      <Reveal as="section" className="privacy-sections space-y-6">
-        <dl className="space-y-6">
-          {ROWS.map(([title, body]) => (
-            <div key={title} className="space-y-1.5">
-              <dt className="text-xl font-bold tracking-[-0.01em]">{title}</dt>
-              <dd className="text-[15px] leading-[1.6] text-text-secondary">{body}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="space-y-1.5">
-          <h2 className="text-xl font-bold tracking-[-0.01em]">탈퇴하면</h2>
-          <ul className="list-inside list-disc space-y-1 text-[15px] leading-[1.6] text-text-secondary">
-            <li>닉네임·프로필 사진과 내 응답·의견·좋아요, 개인 준비물은 삭제돼요.</li>
-            <li>내가 방장인 방은 삭제하거나 다른 참여자에게 방장을 넘길 수 있어요.</li>
-            <li>다른 사람과 연결된 지출·정산 기록은 남기되, 내 이름은 &quot;탈퇴한 사용자&quot;로 바뀌어요.</li>
-          </ul>
-          <p className={muted}>내 정보 페이지에서 직접 탈퇴할 수 있어요.</p>
-        </div>
-      </Reveal>
+    <div className="desk flex max-w-[640px] flex-col gap-6 bg-transparent">
+      <ScreenTitle title="개인정보 처리 안내" sub="마지막 수정 2026년 12월" />
 
-      <Link href="/" className="text-sm font-medium text-brand-text underline">
-        처음으로
-      </Link>
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+        <nav aria-label="목차" className="flex w-full shrink-0 flex-col gap-1 sm:sticky sm:top-6 sm:w-[150px]">
+          <p className="pb-1 text-xs font-medium leading-normal text-(--f-mute)">목차</p>
+          {SECTIONS.map((s) => (
+            <a key={s.id} href={`#${s.id}`} className="flex h-9 items-center rounded-lg px-2 text-sm leading-[1.6] text-(--f-sub) transition-colors hover:bg-(--f-gray) hover:text-(--f-text)">{s.title}</a>
+          ))}
+        </nav>
+        <div className="flex min-w-0 flex-1 flex-col gap-8">
+          {SECTIONS.map((s) => (
+            <section key={s.id} id={s.id} className="flex scroll-mt-6 flex-col gap-2">
+              <h2 className="text-lg font-bold leading-[1.45] tracking-[-0.005em]">{s.title}</h2>
+              {s.body.map((t) => (
+                <p key={t} className="text-sm leading-[1.6] text-(--f-sub)">{t}</p>
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+
+      <Link href="/" className="text-sm font-medium text-(--f-brand) underline">처음으로</Link>
+
+      <ShellPanel>
+        <PanelFrame title="한눈에 보기">
+          <PanelInfo icon="me" title="여행방에는 닉네임·프로필 사진만 보여요" />
+          <PanelInfo icon="lock" title="이메일은 로그인 확인용으로만 저장돼요" />
+          <PanelInfo icon="delete" title="탈퇴하면 바로 지워요" />
+          <PanelInfo icon="lock" title="해외 서버로 국외 이전이 있어요" />
+        </PanelFrame>
+      </ShellPanel>
     </div>
   );
 }
