@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import FieldError from "@/components/FieldError";
 import StepProgress from "@/components/StepProgress";
-import { choice, fieldLabel, ghostButton, input, muted, primaryButtonL, secondaryButton } from "@/components/styles";
+import BottomCTA from "@/components/BottomCTA";
+import { chip, fieldLabel, ghostButton, input, muted, primaryButtonXl } from "@/components/styles";
 import { addDays, todayISO } from "@/lib/date";
 import { createTrip, errorMessage, type NewTrip } from "@/lib/db";
 import { createClient } from "@/lib/supabase/client";
@@ -40,7 +41,7 @@ export default function CreateTripForm({ defaultHostName }: { defaultHostName: s
 
   // 단계가 바뀌면 첫 입력 칸으로 포커스
   useEffect(() => {
-    fieldsetRef.current?.querySelector<HTMLElement>("input, select, textarea")?.focus();
+    fieldsetRef.current?.querySelector<HTMLElement>("input, select, textarea")?.focus({ preventScroll: true });
   }, [step]);
 
   const set = <K extends keyof NewTrip>(key: K, value: NewTrip[K]) => setForm((prev) => ({ ...prev, [key]: value }));
@@ -86,8 +87,8 @@ export default function CreateTripForm({ defaultHostName }: { defaultHostName: s
     <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className="space-y-8">
       <StepProgress step={step} total={STEPS.length} />
 
-      <fieldset key={step} ref={fieldsetRef} className="space-y-5">
-        <legend className="mb-5 text-2xl font-bold tracking-tight">{STEPS[step]}</legend>
+      <fieldset key={step} ref={fieldsetRef} className="form-step-shell min-w-0 space-y-5">
+        <legend className="sr-only">{STEPS[step]}</legend><h2 className="text-[26px] font-bold leading-[1.35] tracking-[-0.02em]">{STEPS[step]}</h2>
 
         {step === 0 && (
           <>
@@ -111,7 +112,7 @@ export default function CreateTripForm({ defaultHostName }: { defaultHostName: s
         {step === 1 && (
           <>
             <p className={muted}>정확한 날짜는 친구들의 응답을 보고 정해요. 가능한 넓은 범위를 골라 주세요 (최대 90일).</p>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4">
               <div className="space-y-1">
                 <label className="block space-y-1">
                   <span className={fieldLabel}>후보 시기 시작</span>
@@ -143,10 +144,10 @@ export default function CreateTripForm({ defaultHostName }: { defaultHostName: s
           <>
             <fieldset className="space-y-2">
               <legend className={`mb-2 ${fieldLabel}`}>국내/해외</legend>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="flex flex-wrap gap-2">
                 {(Object.keys(LABELS.region) as Region[]).map((r) => (
-                  <label key={r} className={choice}>
-                    <input type="radio" name="region" required checked={form.region === r} onChange={() => set("region", r)} />
+                  <label key={r} className={chip}>
+                    <input type="radio" className="sr-only" name="region" required checked={form.region === r} onChange={() => set("region", r)} />
                     {LABELS.region[r]}
                   </label>
                 ))}
@@ -154,13 +155,13 @@ export default function CreateTripForm({ defaultHostName }: { defaultHostName: s
             </fieldset>
             <fieldset className="space-y-2">
               <legend className={`mb-2 ${fieldLabel}`}>여행지는 정했어요?</legend>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="flex flex-wrap gap-2">
                 {[
                   [true, "정했어요"],
                   [false, "아직이에요"],
                 ].map(([value, label]) => (
-                  <label key={String(value)} className={choice}>
-                    <input type="radio" name="destinationFixed" required checked={form.destinationFixed === value} onChange={() => set("destinationFixed", value as boolean)} />
+                  <label key={String(value)} className={chip}>
+                    <input type="radio" className="sr-only" name="destinationFixed" required checked={form.destinationFixed === value} onChange={() => set("destinationFixed", value as boolean)} />
                     {label}
                   </label>
                 ))}
@@ -216,14 +217,16 @@ export default function CreateTripForm({ defaultHostName }: { defaultHostName: s
         )}
       </fieldset>
 
-      <div className="flex gap-3">
-        <button type="button" onClick={() => setStep(step - 1)} disabled={step === 0} className={secondaryButton}>
-          이전
+      <BottomCTA note={step > 0 ? undefined : "친구들이 알아볼 여행 이름을 지어 주세요"}>
+        {step > 0 && (
+          <button type="button" onClick={() => setStep(step - 1)} className="mb-2 w-full text-center text-sm font-semibold text-text-secondary underline">
+            이전 단계로
+          </button>
+        )}
+        <button type="submit" disabled={pending} className={`w-full ${primaryButtonXl}`}>
+          {isLast ? (pending ? "만드는 중…" : "초대 링크 만들기") : "다음"}
         </button>
-        <button type="submit" disabled={pending} className={`flex-1 ${primaryButtonL}`}>
-          {isLast ? (pending ? "만드는 중…" : "방 만들기") : "다음"}
-        </button>
-      </div>
+      </BottomCTA>
     </form>
   );
 }

@@ -6,7 +6,7 @@
 
 import { useState, type FormEvent } from "react";
 import FieldError from "@/components/FieldError";
-import BookingLinks from "@/components/prep/BookingLinks";
+import AddPanel from "@/components/AddPanel";
 import ScheduleTimeEditor from "@/components/prep/ScheduleTimeEditor";
 import { useRoomContext } from "@/components/room/RoomContext";
 import { badge, badgeTone, card, deleteButton, fieldLabel, input, muted, primaryButton, secondaryButton, dangerButton } from "@/components/styles";
@@ -76,8 +76,7 @@ export default function ScheduleTab() {
 
   return (
     <section className="space-y-6">
-      <ScheduleTimeEditor />
-      <BookingLinks />
+      <AddPanel title="출발 · 귀가 시간 확인"><ScheduleTimeEditor /></AddPanel>
       {totalCost > 0 && <p className={muted}>예상 비용 합계 {won(totalCost)}</p>}
       {notice && (
         <p role="status" className="rounded-lg bg-brand-50 px-4 py-3 text-sm text-brand-text">
@@ -88,7 +87,7 @@ export default function ScheduleTab() {
       {days.map((date, i) => {
         const dayItems = items.filter((s) => s.date === date);
         return (
-          <div key={date} className="space-y-2">
+          <div key={date} className="schedule-day space-y-2">
             <h3 className="font-semibold">
               {i + 1}일차 <span className="text-sm font-normal text-text-tertiary">{formatKDate(date)}</span>
             </h3>

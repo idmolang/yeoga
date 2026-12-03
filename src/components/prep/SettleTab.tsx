@@ -4,7 +4,7 @@
 // 계좌번호는 받지 않는다. 송금은 각자 쓰는 앱에서 직접.
 
 import { useRoomContext } from "@/components/room/RoomContext";
-import { card, h3, muted, subtleBox } from "@/components/styles";
+import { h3, muted, subtleBox } from "@/components/styles";
 import { upsertRow } from "@/lib/db";
 import { settle } from "@/lib/settle";
 
@@ -32,21 +32,28 @@ export default function SettleTab() {
         <p className={subtleBox}>아직 실제 지출이 없어요. 예산 탭에서 &quot;실제 지출&quot;을 기록하면 정산이 계산돼요.</p>
       ) : (
         <>
-          <div className={card}>
+          <div className="settle-total space-y-2">
+            <p className="text-sm text-text-secondary">지금까지 쓴 돈</p>
+            <p className="text-[32px] font-extrabold leading-tight tracking-[-0.02em]">{won(result.total)}</p>
+            <p className="text-sm text-text-secondary">{result.balances.length}명의 지출이에요. 각자 함께 쓴 항목에 따라 부담액이 달라져요.</p>
+          </div>
+          <div className="space-y-3">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className={h3}>보낼 돈</h3>
+              <h3 className="text-[17px] font-bold">보내야 할 돈</h3>
               <span className={muted}>{result.transfers.length === 0 ? "정산할 금액이 없어요" : `${doneCount} / ${result.transfers.length} 완료`}</span>
             </div>
-            <ul className="space-y-2">
+            <ul className="divide-y divide-line rounded-2xl border border-line bg-surface px-5">
               {result.transfers.map((t) => {
                 const done = isDone(t.from, t.to, t.amount);
                 const mine = t.from === me || t.to === me;
                 return (
                   <li key={`${t.from}-${t.to}-${t.amount}`}>
-                    <label className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-3 ${mine ? "border-brand-500/40" : "border-line"}`}>
-                      <input type="checkbox"  checked={done} onChange={() => toggle(t.from, t.to, t.amount, !done)} />
+                    <label className={`flex cursor-pointer items-center gap-3 py-4 ${mine ? "font-semibold" : ""}`}>
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-[15px] font-semibold text-text-secondary" aria-hidden>{nameOf(t.from).slice(0, 1)}</span>
+                      <input type="checkbox" className="order-last" checked={done} onChange={() => toggle(t.from, t.to, t.amount, !done)} />
                       <span className={`min-w-0 flex-1 ${done ? "text-text-tertiary line-through" : ""}`}>
-                        <strong>{nameOf(t.from)}</strong> → <strong>{nameOf(t.to)}</strong>
+                        <strong>{nameOf(t.from)}</strong>
+                        <span className="block text-sm font-normal text-text-secondary">{nameOf(t.to)}에게 보내요</span>
                       </span>
                       <span className={`shrink-0 font-semibold ${done ? "text-text-tertiary" : ""}`}>{won(t.amount)}</span>
                     </label>
@@ -59,7 +66,7 @@ export default function SettleTab() {
 
           <div className="space-y-2">
             <h3 className={h3}>사람별 내역 (실제 지출 {won(result.total)})</h3>
-            <div className="overflow-hidden rounded-xl ring-1 ring-line">
+            <div className="overflow-hidden rounded-2xl border border-line">
               <table className="w-full text-sm">
                 <thead className="bg-surface-sunken text-xs text-text-tertiary">
                   <tr>

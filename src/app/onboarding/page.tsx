@@ -1,9 +1,10 @@
+import PageHeading from "@/components/PageHeading";
 // 첫 로그인 온보딩: "여가에서 쓸 이름" 확인 + 개인정보 안내 동의. 끝나면 원래 가려던 페이지(next)로 간다.
 // 이미 온보딩한 사람은 바로 next 로 보낸다.
 
 import { redirect } from "next/navigation";
 import OnboardingForm from "@/components/OnboardingForm";
-import { h1, muted } from "@/components/styles";
+
 import { avatarOf, nicknameOf, safeNext } from "@/lib/auth";
 import { getProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
@@ -22,10 +23,7 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/onboa
 
   return (
     <div className="mx-auto max-w-sm space-y-6 pt-4">
-      <div className="space-y-2">
-        <h1 className={h1}>여가에 오신 걸 환영해요</h1>
-        <p className={muted}>시작하기 전에 이름을 확인하고, 개인정보 안내에 동의해 주세요.</p>
-      </div>
+      <PageHeading eyebrow="반가워요, 여가예요" title="친구들이 부를 이름은요?" description="이름을 확인하고 개인정보 안내에 동의하면 준비 끝이에요." icon="people" />
       <OnboardingForm userId={user.id} defaultName={nicknameOf(user)} avatarUrl={avatarOf(user)} next={next} />
     </div>
   );

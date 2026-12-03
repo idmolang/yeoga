@@ -3,6 +3,8 @@
 // 여행방: 데이터를 불러와 Context 로 내려주고, 단계(모으기·조율 / 준비)에 맞는 화면을 보여준다
 
 import { useCallback, useMemo, useState } from "react";
+import Icon from "@/components/Icon";
+import { DotLoader } from "@/components/ai/AiBadge";
 import PrepView from "@/components/prep/PrepView";
 import CoordinationView from "@/components/room/CoordinationView";
 import InvitePanel from "@/components/room/InvitePanel";
@@ -55,12 +57,14 @@ export default function TripRoom({ tripId, me, created }: { tripId: string; me: 
 
   if (!room) {
     return error ? (
-      <div className="space-y-3">
-        <p role="alert">{error}</p>
-        <button type="button" className={secondaryButton} onClick={refresh}>다시 시도</button>
+      <div className="space-y-3 rounded-2xl border border-(--error) bg-surface p-4">
+        <p role="alert" className="text-[15px] leading-[1.55] text-(--error)">{error}</p>
+        <button type="button" className={`${secondaryButton} min-h-11 w-full`} onClick={refresh}>다시 시도</button>
       </div>
     ) : (
-      <p className={muted}>불러오는 중…</p>
+      <div className="flex min-h-[50svh] items-center justify-center">
+        <DotLoader />
+      </div>
     );
   }
 
@@ -74,31 +78,28 @@ export default function TripRoom({ tripId, me, created }: { tripId: string; me: 
     <RoomContext.Provider value={room}>
       <div className="space-y-6">
         {(actionError || error) && (
-          <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+          <p role="alert" className="rounded-2xl border border-(--error) bg-surface px-4 py-3 text-[15px] leading-[1.55] text-(--error)">
             {actionError || error}
           </p>
         )}
 
         <TripHeader trip={trip} stage={stage} people={people} budget={budget} />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className={secondaryButton} onClick={() => setShowInvite((v) => !v)} aria-expanded={showInvite}>
-            친구 초대
-          </button>
-          <button type="button" className={secondaryButton} onClick={() => exportRoomToExcel(room.data).catch(() => setActionError("엑셀 파일을 만들지 못했어요."))}>
-            엑셀로 다운로드
-          </button>
-          <button type="button" className={ghostButton} onClick={refresh}>
-            새로고침
-          </button>
-          <span className={`ml-auto ${muted}`}>{live ? "● 실시간 반영 중" : "○ 새로고침으로 최신 내용 보기"}</span>
+        <div className="room-toolbar">
+          <button type="button" className={secondaryButton} onClick={() => setShowInvite(v => !v)} aria-expanded={showInvite}><Icon name="link" className="size-4" />친구 초대</button>
+          <span className={muted}>{live ? "● 실시간으로 함께 보는 중" : "새로고침으로 최신 내용 확인"}</span>
         </div>
-
         {showInvite && <InvitePanel trip={trip} onClose={() => setShowInvite(false)} />}
 
         {trip.status === "confirmed" ? <PrepView /> : <CoordinationView />}
 
-        <MembersCard />
+        <details className="room-options">
+          <summary>참여자 · 여행방 관리</summary>
+          <div className="space-y-5"><MembersCard /><div className="flex flex-wrap gap-2">
+            <button type="button" className={secondaryButton} onClick={() => exportRoomToExcel(room.data).catch(() => setActionError("엑셀 파일을 만들지 못했어요."))}>엑셀로 다운로드</button>
+            <button type="button" className={ghostButton} onClick={refresh}>새로고침</button>
+          </div></div>
+        </details>
       </div>
     </RoomContext.Provider>
   );

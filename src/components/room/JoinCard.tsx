@@ -36,12 +36,12 @@ export default function JoinCard({ code, preview, defaultName }: { code: string;
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <p className="text-sm font-medium text-brand-text">
+      <div className="trip-header">
+        <p className="eyebrow">
           {preview.host_name ?? "친구"}님이 여행에 초대했어요
         </p>
         <h1 className={h1}>{preview.name}</h1>
-        <p className={muted}>
+        <p className="trip-header-meta">
           {LABELS.region[preview.region]} · 후보 시기 {formatRange(preview.window_start, preview.window_end)} · {preview.member_count}명 참여 중
         </p>
       </div>

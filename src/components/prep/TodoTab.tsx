@@ -3,10 +3,12 @@
 // F-10 할 일: 마감일 순으로 보여주고 완료 체크·추가·삭제, 참여자 중 담당자 배정 (v0.1 TodoTab을 DB 버전으로)
 
 import { useState, type FormEvent } from "react";
+import EmptyState from "@/components/EmptyState";
+import AddPanel from "@/components/AddPanel";
 import FieldError from "@/components/FieldError";
 import BookingLinks from "@/components/prep/BookingLinks";
 import { useRoomContext } from "@/components/room/RoomContext";
-import { badge, badgeTone, card, deleteButton, fieldLabel, input, muted, primaryButton } from "@/components/styles";
+import { badge, badgeTone, card, deleteButton, fieldLabel, input, primaryButton } from "@/components/styles";
 import { kindOfTodo } from "@/lib/booking";
 import { addDays, ddayLabel } from "@/lib/date";
 import { deleteRow, insertRow, updateRow } from "@/lib/db";
@@ -41,6 +43,7 @@ export default function TodoTab() {
 
   return (
     <section className="space-y-4">
+      <AddPanel title="할 일 추가하기">
       <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-label="할 일 추가">
         <div className="space-y-1">
           <label className="block space-y-1">
@@ -69,14 +72,24 @@ export default function TodoTab() {
         </div>
         <button type="submit" className={`w-full ${primaryButton}`}>할 일 추가</button>
       </form>
+      </AddPanel>
 
-      <p className={muted}>{todos.length === 0 ? "할 일이 없어요. 위에서 추가해 보세요." : `${doneCount} / ${todos.length}개 완료`}</p>
+      <div className="space-y-2">
+        {todos.length === 0 ? (
+          <EmptyState icon="calendar" title="할 일이 아직 없어요">숙소 예약, 렌터카처럼 누군가 해야 할 일을 적고 담당자를 정해 보세요.</EmptyState>
+        ) : (
+          <p className="text-xl font-bold">{`할 일 ${todos.length}개 중 ${doneCount}개 끝`}</p>
+        )}
+        <div className="h-1 overflow-hidden rounded-sm bg-surface-sunken" aria-hidden>
+          <div className="h-full rounded-sm bg-brand-500" style={{ width: `${todos.length ? (doneCount / todos.length) * 100 : 0}%` }} />
+        </div>
+      </div>
 
-      <ul className="divide-y divide-line">
+      <ul className="divide-y divide-line rounded-2xl border border-line bg-surface px-5">
         {sortTodos(todos).map((todo) => (
-          <li key={todo.id} className="space-y-1.5 py-2.5">
-            <div className="flex items-center gap-3">
-              <label className="flex min-w-0 flex-1 items-center gap-3">
+          <li key={todo.id} className="space-y-1.5 py-3.5">
+            <div className="todo-item-main flex flex-wrap items-center gap-3">
+              <label className="flex w-full min-w-0 items-center gap-3">
                 <input type="checkbox" className="shrink-0" checked={todo.done} onChange={() => run(() => updateRow(supabase, "todos", todo.id, { done: !todo.done }))} />
                 <span className={`min-w-0 ${todo.done ? "text-text-tertiary line-through" : ""}`}>{todo.title}</span>
               </label>

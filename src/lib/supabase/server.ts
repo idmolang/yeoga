@@ -29,6 +29,7 @@ export async function createClient() {
 
 /** 로그인한 사용자 (없으면 null). getUser 는 Auth 서버에 확인하므로 위조된 쿠키를 믿지 않는다 */
 export async function getUser() {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) return null;
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   return data.user;
