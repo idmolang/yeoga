@@ -5,7 +5,8 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import FieldError from "@/components/FieldError";
-import { card, fieldLabel, h2, input, muted, secondaryButton } from "@/components/styles";
+import BottomCTA from "@/components/BottomCTA";
+import { fieldLabel, input, muted, primaryButtonXl } from "@/components/styles";
 import { errorMessage, renameProfile } from "@/lib/db";
 import { createClient } from "@/lib/supabase/client";
 import { useValidation } from "@/lib/validation";
@@ -37,39 +38,36 @@ export default function ProfileForm({ userId, name, avatarUrl }: { userId: strin
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-labelledby="profile-title">
-      <h2 id="profile-title" className={h2}>
-        이름
-      </h2>
-      <div className="space-y-1">
-        <label className="block space-y-1">
-          <span className={fieldLabel}>여가에서 쓸 이름</span>
-          <span className="flex items-center gap-3">
-            {avatarUrl && (
-              // eslint-disable-next-line @next/next/no-img-element -- 소셜 계정의 외부 프로필 사진
-              <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className="size-11 shrink-0 rounded-full bg-line object-cover" />
-            )}
-            <input {...v.field("name")} type="text" className={input} required maxLength={10} value={value} onChange={(e) => setValue(e.target.value)} />
+    <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className="space-y-5" aria-label="내 정보">
+      <div className="flex items-center gap-4">
+        {avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- 소셜 계정의 외부 프로필 사진
+          <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-full bg-line object-cover" />
+        ) : (
+          <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xl font-semibold text-brand-text" aria-hidden>
+            {name.slice(0, 1)}
           </span>
+        )}
+        <div className="min-w-0">
+          <p className="truncate text-xl font-bold">{name}</p>
+          <p className={muted}>소셜 계정으로 로그인했어요</p>
+        </div>
+      </div>
+      <div className="space-y-2">
+        <label className="block space-y-2">
+          <span className={fieldLabel}>표시 이름</span>
+          <input {...v.field("name")} type="text" className={input} required maxLength={10} value={value} onChange={(e) => setValue(e.target.value)} />
         </label>
         <FieldError id={v.errorId("name")} message={v.errors.name} />
-        <p className={muted}>새로 만들거나 참여하는 방의 기본 이름이에요. 이미 참여한 방의 이름은 방 안에서 바꿔요.</p>
+        <p className={muted}>1~10자. 이미 참여한 방의 이름은 방 안에서 바꿔요.</p>
       </div>
-      <div className="flex items-center gap-3">
-        <button type="submit" disabled={pending || value.trim() === name} className={secondaryButton}>
+      {message && <p role="status" className="text-sm font-semibold text-brand-text">{message}</p>}
+      {error && <p role="alert" className="text-sm text-(--error)">{error}</p>}
+      <BottomCTA note="이름을 바꾸면 저장 버튼이 켜져요">
+        <button type="submit" disabled={pending || value.trim() === name} className={`${primaryButtonXl} w-full`}>
           {pending ? "저장하는 중…" : "저장"}
         </button>
-        {message && (
-          <span role="status" className="text-sm text-emerald-700 dark:text-emerald-300">
-            {message}
-          </span>
-        )}
-        {error && (
-          <span role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {error}
-          </span>
-        )}
-      </div>
+      </BottomCTA>
     </form>
   );
 }

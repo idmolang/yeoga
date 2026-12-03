@@ -4,6 +4,7 @@
 // 카테고리별 예산 대비 실제 지출, 총액·1인당 금액을 보여준다. (v0.1 BudgetTab을 DB 버전으로)
 
 import { useState, type FormEvent } from "react";
+import AddPanel from "@/components/AddPanel";
 import FieldError from "@/components/FieldError";
 import { useRoomContext } from "@/components/room/RoomContext";
 import { badge, badgeTone, card, choice, deleteButton, fieldLabel, h3, input, muted, primaryButton } from "@/components/styles";
@@ -93,6 +94,7 @@ export default function BudgetTab() {
         })}
       </div>
 
+      <AddPanel title="예산 · 지출 기록하기">
       <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-label="예산·지출 추가">
         <fieldset>
           <legend className={`mb-2 ${fieldLabel}`}>구분</legend>
@@ -164,6 +166,7 @@ export default function BudgetTab() {
         )}
         <button type="submit" className={`w-full ${primaryButton}`}>{KIND_LABEL[form.kind]} 추가</button>
       </form>
+      </AddPanel>
 
       <div className="space-y-2">
         <h3 className={h3}>전체 항목</h3>
@@ -195,7 +198,7 @@ export default function BudgetTab() {
 
 function Stat({ label, value, sub, warn }: { label: string; value: string; sub: string; warn?: boolean }) {
   return (
-    <div className="rounded-xl bg-surface p-3 ring-1 ring-line">
+    <div className="budget-stat">
       <p className="text-xs text-text-tertiary">{label}</p>
       <p className={`text-lg font-bold ${warn ? "text-red-600 dark:text-red-400" : ""}`}>{value}</p>
       <p className="text-xs text-text-tertiary">{sub}</p>

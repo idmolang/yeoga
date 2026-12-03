@@ -37,9 +37,9 @@ export default function BottomSheet({
       }}
     >
       <div className="space-y-6 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6">
-        <h2 id={titleId} className="text-xl font-bold tracking-[-0.015em]">
+        <div className="flex items-center justify-between gap-3"><h2 id={titleId} className="text-xl font-bold tracking-[-0.015em]">
           {title}
-        </h2>
+        </h2><button type="button" onClick={onClose} className="rounded-xl border border-line px-3 py-2 text-sm" aria-label="닫기">닫기</button></div>
         {children}
       </div>
     </dialog>

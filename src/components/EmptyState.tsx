@@ -3,6 +3,12 @@
 import type { ReactNode } from "react";
 
 const icons = {
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15" rx="3" />
+      <path d="M8 3v4M16 3v4M3.5 10h17" />
+    </>
+  ),
   people: (
     <>
       <circle cx="9" cy="9" r="3.5" />
@@ -30,13 +36,13 @@ export default function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center">
-      <span className="flex size-14 items-center justify-center rounded-full bg-brand-50 text-brand-text" aria-hidden>
+      <span className="flex size-16 items-center justify-center rounded-full bg-brand-50 text-brand-500" aria-hidden>
         <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
           {icons[icon]}
         </svg>
       </span>
-      <p className="text-[17px] font-semibold">{title}</p>
-      {children && <p className="max-w-xs text-sm text-text-tertiary">{children}</p>}
+      <p className="text-lg font-bold">{title}</p>
+      {children && <p className="max-w-xs text-[15px] leading-[1.55] text-text-secondary">{children}</p>}
     </div>
   );
 }

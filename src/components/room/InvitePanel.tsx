@@ -5,7 +5,8 @@
 // 카카오톡 공유를 붙일 때는 Kakao SDK 를 불러온 뒤 이 배열에 { id: "kakao", ... } 하나만 추가하면 된다.
 
 import { useState, useSyncExternalStore } from "react";
-import { card, h2, input, muted, primaryButton, secondaryButton } from "@/components/styles";
+import Icon from "@/components/Icon";
+import { muted } from "@/components/styles";
 import { inviteMessage, inviteUrl } from "@/lib/share";
 import type { TripRow } from "@/types/db";
 
@@ -65,10 +66,11 @@ export default function InvitePanel({ trip, onClose }: { trip: TripRow; onClose?
   const actions = SHARE_ACTIONS.filter((a) => !a.available || (isClient && a.available()));
 
   return (
-    <section className={card} aria-labelledby="invite-title">
+    <section className="invite-panel space-y-5" aria-labelledby="invite-title">
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-1">
-          <h2 id="invite-title" className={h2}>친구 초대하기</h2>
+          <span className="eyebrow mb-3"><Icon name="chat" className="size-4" />함께할 친구를 불러요</span>
+          <h2 id="invite-title" className="text-2xl font-bold leading-snug tracking-[-0.02em]">단톡방에<br />링크를 보내 주세요</h2>
           <p className={muted}>링크를 받은 사람은 로그인 후 바로 참여할 수 있어요.</p>
         </div>
         {onClose && (
@@ -78,15 +80,15 @@ export default function InvitePanel({ trip, onClose }: { trip: TripRow; onClose?
         )}
       </div>
       <label className="block space-y-1">
-        <span className="text-sm font-medium">초대 문구</span>
-        <textarea className={`${input} text-sm`} rows={3} readOnly value={message} onFocus={(e) => e.currentTarget.select()} />
+        <span className="text-sm font-semibold text-text-secondary">초대 문구</span>
+        <textarea className="w-full resize-none rounded-2xl bg-surface-sunken p-5 text-[15px] leading-[1.6]" rows={4} readOnly value={message} onFocus={(e) => e.currentTarget.select()} />
       </label>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2">
         {actions.map((a) => (
           <button
             key={a.id}
             type="button"
-            className={a.primary ? primaryButton : secondaryButton}
+            className={`${a.primary ? "col-span-2 bg-brand-600 text-white" : "bg-surface-sunken text-foreground"} min-h-14 rounded-xl text-base font-semibold transition-colors`}
             onClick={() => a.run({ url, message, copy })}
           >
             {a.label}

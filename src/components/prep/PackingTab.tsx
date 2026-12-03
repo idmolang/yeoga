@@ -4,6 +4,7 @@
 // 이름 중복은 같은 목록 안에서만 막는다 (공용 목록 / 내 개인 목록)
 
 import { useState, type FormEvent } from "react";
+import AddPanel from "@/components/AddPanel";
 import FieldError from "@/components/FieldError";
 import { useRoomContext } from "@/components/room/RoomContext";
 import { card, choice, deleteButton, fieldLabel, h3, input, muted, primaryButton } from "@/components/styles";
@@ -54,6 +55,7 @@ export default function PackingTab() {
 
   return (
     <section className="space-y-6">
+      <AddPanel title="준비물 추가하기">
       <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-label="준비물 추가">
         <fieldset>
           <legend className={`mb-2 ${fieldLabel}`}>공용/개인</legend>
@@ -92,6 +94,7 @@ export default function PackingTab() {
         </div>
         <button type="submit" className={`w-full ${primaryButton}`}>준비물 추가</button>
       </form>
+      </AddPanel>
 
       <PackingList title="공용 준비물" hint="한 명만 챙기면 돼요. 누가 챙겼는지 체크해 주세요." items={sharedItems} run={run} supabase={supabase} />
       <PackingList title="내 준비물" hint="나만 보는 체크리스트예요." items={myItems} run={run} supabase={supabase} />
@@ -140,7 +143,7 @@ function PackingList({
           <p className="text-xs font-semibold text-text-tertiary">{group}</p>
           <ul>
             {list.map((item) => (
-              <li key={item.id} className="flex items-center gap-3 px-1 py-1">
+              <li key={item.id} className="flex items-center gap-3 rounded-xl bg-surface px-3 py-3">
                 <label className="flex min-w-0 flex-1 items-center gap-3">
                   <input type="checkbox"  checked={item.packed} onChange={() => run(() => updateRow(supabase, "packing_items", item.id, { packed: !item.packed }))} />
                   <span className={item.packed ? "text-text-tertiary line-through" : ""}>{item.name}</span>

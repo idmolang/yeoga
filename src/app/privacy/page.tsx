@@ -1,8 +1,9 @@
+import PageHeading from "@/components/PageHeading";
 // 개인정보 안내 (로그인 전에도 볼 수 있다)
 
 import Reveal from "@/components/Reveal";
 import Link from "next/link";
-import { card, h1, h2, muted } from "@/components/styles";
+import { muted } from "@/components/styles";
 
 export const metadata = { title: "개인정보 안내" };
 
@@ -16,30 +17,25 @@ const ROWS: [string, string][] = [
 export default function PrivacyPage() {
   return (
     <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className={h1}>개인정보 안내</h1>
-        <p className={muted}>여가는 꼭 필요한 정보만 받아요.</p>
-      </header>
-
-      <Reveal as="section" className={card}>
-        <dl className="space-y-4">
+      <PageHeading eyebrow="안심하고 함께해요" title="개인정보 처리 안내" description="여가는 꼭 필요한 정보만 받아요." icon="shield" />
+      <Reveal as="section" className="privacy-sections space-y-6">
+        <dl className="space-y-6">
           {ROWS.map(([title, body]) => (
-            <div key={title} className="space-y-0.5">
-              <dt className="font-semibold">{title}</dt>
-              <dd className="text-text-secondary">{body}</dd>
+            <div key={title} className="space-y-1.5">
+              <dt className="text-xl font-bold tracking-[-0.01em]">{title}</dt>
+              <dd className="text-[15px] leading-[1.6] text-text-secondary">{body}</dd>
             </div>
           ))}
         </dl>
-      </Reveal>
-
-      <Reveal as="section" className={card}>
-        <h2 className={h2}>탈퇴하면</h2>
-        <ul className="list-inside list-disc space-y-1 text-text-secondary">
-          <li>닉네임·프로필 사진과 내 응답·의견·좋아요, 개인 준비물은 삭제돼요.</li>
-          <li>내가 방장인 방은 삭제하거나 다른 참여자에게 방장을 넘길 수 있어요.</li>
-          <li>다른 사람과 연결된 지출·정산 기록은 남기되, 내 이름은 &quot;탈퇴한 사용자&quot;로 바뀌어요.</li>
-        </ul>
-        <p className={muted}>내 정보 페이지에서 직접 탈퇴할 수 있어요.</p>
+        <div className="space-y-1.5">
+          <h2 className="text-xl font-bold tracking-[-0.01em]">탈퇴하면</h2>
+          <ul className="list-inside list-disc space-y-1 text-[15px] leading-[1.6] text-text-secondary">
+            <li>닉네임·프로필 사진과 내 응답·의견·좋아요, 개인 준비물은 삭제돼요.</li>
+            <li>내가 방장인 방은 삭제하거나 다른 참여자에게 방장을 넘길 수 있어요.</li>
+            <li>다른 사람과 연결된 지출·정산 기록은 남기되, 내 이름은 &quot;탈퇴한 사용자&quot;로 바뀌어요.</li>
+          </ul>
+          <p className={muted}>내 정보 페이지에서 직접 탈퇴할 수 있어요.</p>
+        </div>
       </Reveal>
 
       <Link href="/" className="text-sm font-medium text-brand-text underline">

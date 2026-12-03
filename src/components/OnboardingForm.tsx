@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import FieldError from "@/components/FieldError";
-import { card, choice, fieldLabel, input, muted, primaryButtonL, subtleBox } from "@/components/styles";
+import BottomCTA from "@/components/BottomCTA";
+import { fieldLabel, input, muted, primaryButtonXl } from "@/components/styles";
 import { createProfile, errorMessage } from "@/lib/db";
 import { createClient } from "@/lib/supabase/client";
 import { useValidation } from "@/lib/validation";
@@ -49,10 +50,10 @@ export default function OnboardingForm({
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card}>
+    <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className="space-y-6">
       <div className="space-y-1">
         <label className="block space-y-1">
-          <span className={fieldLabel}>여가에서 쓸 이름</span>
+          <span className={fieldLabel}>표시 이름</span>
           <span className="flex items-center gap-3">
             {avatarUrl && (
               // eslint-disable-next-line @next/next/no-img-element -- 소셜 계정의 외부 프로필 사진
@@ -70,39 +71,31 @@ export default function OnboardingForm({
           </span>
         </label>
         <FieldError id={v.errorId("name")} message={v.errors.name} />
-        <p className={muted}>소셜 닉네임을 기본으로 채웠어요. 친구들이 알아볼 이름으로 바꿔도 돼요. (10자 이내)</p>
-      </div>
-
-      <div className={`${subtleBox} space-y-1`}>
-        <p className="font-semibold">개인정보 수집·이용 안내</p>
-        <ul className="list-inside list-disc space-y-0.5 text-text-secondary">
-          <li>받는 정보: 닉네임, 프로필 사진</li>
-          <li>사용 목적: 여행방 참여자 표시</li>
-          <li>이메일·연락처는 받지 않아요. 탈퇴하면 삭제돼요.</li>
-        </ul>
-        <p>
-          <Link href="/privacy" target="_blank" className="font-medium text-brand-text underline">
-            자세히 보기
-          </Link>
-        </p>
+        <p className={muted}>1~10자. 나중에 내 정보에서 바꿀 수 있어요.</p>
       </div>
 
       <div className="space-y-1">
-        <label className={choice}>
-          <input {...v.field("consent")} type="checkbox" required data-msg-required="동의해야 시작할 수 있어요." />
-          <span className="text-sm">위 개인정보 수집·이용에 동의해요 (필수)</span>
-        </label>
+        <div className="space-y-4 rounded-2xl border border-line bg-surface p-5">
+          <label className="flex cursor-pointer items-center gap-3 text-[15px]">
+            <input {...v.field("consent")} type="checkbox" required data-msg-required="동의해야 시작할 수 있어요." />
+            <span className="flex-1 text-text-secondary">필수 · 개인정보 수집·이용 동의</span>
+            <Link href="/privacy" target="_blank" className="text-sm text-text-secondary underline">보기</Link>
+          </label>
+        </div>
         <FieldError id={v.errorId("consent")} message={v.errors.consent} />
       </div>
+      <p className={muted}>닉네임과 프로필 사진만 저장해요. 탈퇴하면 바로 지워요.</p>
 
       {error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
-      <button type="submit" disabled={pending} className={`w-full ${primaryButtonL}`}>
-        {pending ? "저장하는 중…" : "동의하고 시작하기"}
-      </button>
+      <BottomCTA>
+        <button type="submit" disabled={pending} className={`w-full ${primaryButtonXl}`}>
+          {pending ? "저장하는 중…" : "시작하기"}
+        </button>
+      </BottomCTA>
     </form>
   );
 }

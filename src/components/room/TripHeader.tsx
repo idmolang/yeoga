@@ -1,50 +1,10 @@
-// 여행 화면 상단: 이름, 단계(모으기 → 조율 → 준비), D-day·인원·예산 요약
-
-import StageStepper from "@/components/room/StageStepper";
-import { muted, pageTitle } from "@/components/styles";
+import Icon from "@/components/Icon";
 import { formatRange } from "@/lib/date";
-import { ddayText, type Stage } from "@/lib/stage";
-import { LABELS } from "@/types/trip";
+import { ddayText, STAGES, type Stage } from "@/lib/stage";
 import type { TripRow } from "@/types/db";
 
-export default function TripHeader({
-  trip,
-  stage,
-  people,
-  budget,
-}: {
-  trip: TripRow;
-  stage: Stage;
-  people: string;
-  budget: string;
-}) {
-  const when =
-    trip.start_date && trip.end_date
-      ? formatRange(trip.start_date, trip.end_date)
-      : `후보 ${formatRange(trip.window_start, trip.window_end)}`;
-  const where = trip.destination ?? "여행지 미정";
-
-  return (
-    <header className="intro space-y-4">
-      <div className="space-y-1">
-        <h1 className={pageTitle}>{trip.name}</h1>
-        <p className={muted}>
-          {LABELS.region[trip.region]} · {where} · {when}
-        </p>
-      </div>
-      <StageStepper stage={stage} />
-      <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-        {[
-          ["일정", ddayText(trip)],
-          ["인원", people],
-          ["1인 예산", budget],
-        ].map(([label, value]) => (
-          <div key={label} className="flex gap-2">
-            <dt className="text-text-tertiary">{label}</dt>
-            <dd className="font-semibold">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </header>
-  );
+export default function TripHeader({ trip, stage, people, budget }: { trip: TripRow; stage: Stage; people: string; budget: string }) {
+  const when = trip.start_date && trip.end_date ? formatRange(trip.start_date, trip.end_date) : formatRange(trip.window_start, trip.window_end);
+  const index = STAGES.findIndex(s=>s.id===stage);
+  return <header className="trip-header"><span className="trip-countdown">{ddayText(trip)}</span><span className="eyebrow"><Icon name="plane" className="size-4" /> OUR TRAVEL JOURNAL</span><h1>{trip.name}</h1><div className="trip-header-meta"><span><Icon name="pin" className="size-3.5" />{trip.destination ?? "여행지 함께 정하는 중"}</span><span><Icon name="calendar" className="size-3.5" />{when}</span><span><Icon name="people" className="size-3.5" />{people}</span><span><Icon name="wallet" className="size-3.5" />1인 {budget}</span></div><ol className="trip-stages" aria-label="여행 단계">{STAGES.map((s,i)=><li key={s.id} aria-current={stage===s.id?"step":undefined}><span className="stage-index">{i<index?<Icon name="check" className="size-3" />:i+1}</span>{s.label}{i<2&&<span className="ml-auto opacity-40" aria-hidden>→</span>}</li>)}</ol></header>;
 }

@@ -21,23 +21,23 @@ type Props =
 
 export default function DateCalendar(props: Props) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {byMonth(props.dates).map(([month, days]) => {
         const [y, m] = month.split("-").map(Number);
         const blanks = weekday(days[0]);
         return (
-          <div key={month} className="space-y-2">
-            <p className="text-sm font-semibold">
+          <div key={month} className="space-y-1 rounded-2xl border border-line bg-surface p-4">
+            <p className="pb-2 text-center text-lg font-semibold">
               {y}년 {m}월
             </p>
-            <div className="grid grid-cols-7 gap-1 text-center text-xs text-text-tertiary" aria-hidden>
+            <div className="grid grid-cols-7 text-center text-sm font-semibold text-text-secondary" aria-hidden>
               {WEEK.map((w, i) => (
-                <span key={w} className={i === 0 ? "text-red-600" : i === 6 ? "text-brand-text" : ""}>
+                <span key={w} className={i === 0 ? "text-(--error)" : ""}>
                   {w}
                 </span>
               ))}
             </div>
-            <ul className="grid grid-cols-7 gap-1">
+            <ul className="grid grid-cols-7">
               {Array.from({ length: blanks }, (_, i) => (
                 <li key={`b${i}`} aria-hidden />
               ))}
@@ -61,18 +61,18 @@ function SelectCell({
 }: Extract<Props, { mode: "select" }> & { date: string }) {
   const checked = selected.has(date);
   return (
-    <label className="block cursor-pointer">
+    <label className="relative block cursor-pointer">
       <input
         type="checkbox"
         name={name}
         value={date}
-        className="peer sr-only"
+        className="peer absolute inset-0 z-10 h-full w-full opacity-0"
         checked={checked}
         onChange={() => onToggle(date)}
         aria-label={formatKDate(date)}
         aria-describedby={describedBy}
       />
-      <span className="flex aspect-square items-center justify-center rounded-md border border-line bg-surface text-sm font-medium transition-colors duration-(--dur-fast) peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-brand-500">
+      <span className="mx-auto flex h-11 w-full max-w-10 items-center justify-center rounded-full text-[15px] transition-colors duration-(--dur-fast) peer-checked:bg-brand-600 peer-checked:font-semibold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-brand-500">
         {dayNum(date)}
       </span>
     </label>
@@ -94,7 +94,7 @@ function HeatCell({ date, counts, total, names }: Extract<Props, { mode: "heat" 
       className={`flex aspect-square flex-col items-center justify-center rounded-md bg-surface-sunken text-xs leading-tight ${
         strong ? "text-white" : ""
       } ${all ? "font-bold ring-2 ring-brand-700 dark:ring-brand-500" : ""}`}
-      style={{ backgroundColor: ratio > 0 ? `rgba(23, 93, 138, ${alpha})` : undefined }}
+      style={{ backgroundColor: ratio > 0 ? `rgba(165, 59, 41, ${alpha})` : undefined }}
     >
       <span className="sr-only">{label}</span>
       <span aria-hidden className="text-sm">{dayNum(date)}</span>

@@ -38,7 +38,7 @@ export default async function MePage() {
 
   return (
     <div className="space-y-6">
-      <header className="space-y-1">
+      <header className="page-heading">
         <h1 className={h1}>내 정보</h1>
         <p className={muted}>
           여가가 가진 내 정보는 닉네임·프로필 사진뿐이에요.{" "}
@@ -48,9 +48,9 @@ export default async function MePage() {
         </p>
       </header>
 
-      <Reveal>
+      <div className="profile-card">
         <ProfileForm userId={user.id} name={profile.name} avatarUrl={profile.avatar_url} />
-      </Reveal>
+      </div>
 
       <Reveal as="section" className={card}>
         <h2 className={h2}>로그아웃</h2>

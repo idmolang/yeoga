@@ -6,7 +6,8 @@
 import { useState, type FormEvent } from "react";
 import FieldError from "@/components/FieldError";
 import { useRoomContext } from "@/components/room/RoomContext";
-import { card, choice, fieldLabel, h2, input, muted, primaryButtonL } from "@/components/styles";
+import BottomCTA from "@/components/BottomCTA";
+import { choice, fieldLabel, input, muted, pageDesc, pageTitle, primaryButtonXl } from "@/components/styles";
 import { budgetTooHigh, type Coordination } from "@/lib/coordinate";
 import { addDays, diffDays, todayISO } from "@/lib/date";
 import { confirmTrip } from "@/lib/db";
@@ -87,13 +88,28 @@ export default function ConfirmForm({ c }: { c: Coordination }) {
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-labelledby="confirm-title">
+    <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className="space-y-6" aria-labelledby="confirm-title">
       <div className="space-y-1">
-        <h2 id="confirm-title" className={h2}>여행 확정하기</h2>
-        <p className={muted}>조율 결과로 추천값을 채워 뒀어요. 확정하면 할 일·일정·예산·준비물이 자동으로 만들어져요.</p>
+        <h2 id="confirm-title" className={pageTitle}>이대로 확정할까요?</h2>
+        <p className={pageDesc}>친구들 응답을 모은 추천값이에요. 아래 입력란에서 바꾸고 확정하세요.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <dl className="divide-y divide-line rounded-2xl border border-line bg-surface px-5">
+        {[
+          ["기간", form.startDate && form.endDate ? `${form.startDate} ~ ${form.endDate}` : "-"],
+          ["여행지", form.destination || "-"],
+          ["1인 예산", form.budget ? `${form.budget.toLocaleString("ko-KR")}원` : "-"],
+        ].map(([k, val]) => (
+          <div key={k} className="flex items-center justify-between gap-3 py-4">
+            <div className="min-w-0">
+              <dt className="text-sm text-text-secondary">{k}</dt>
+              <dd className="text-[17px] font-bold">{val}</dd>
+            </div>
+          </div>
+        ))}
+      </dl>
+
+      <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
         <div className="space-y-1">
           <label className="block space-y-1">
             <span className={fieldLabel}>출발일</span>
@@ -190,9 +206,11 @@ export default function ConfirmForm({ c }: { c: Coordination }) {
 
       <p className={muted}>계획에 반영할 스타일: {c.suggested.styles.map((s) => LABELS.style[s]).join(", ")}</p>
 
-      <button type="submit" disabled={pending} className={`w-full ${primaryButtonL}`}>
-        {pending ? "계획 만드는 중…" : "확정하고 계획 만들기"}
-      </button>
+      <BottomCTA note="확정하면 응답을 더 받지 않아요">
+        <button type="submit" disabled={pending} className={`w-full ${primaryButtonXl}`}>
+          {pending ? "계획 만드는 중…" : "확정하기"}
+        </button>
+      </BottomCTA>
     </form>
   );
 }
