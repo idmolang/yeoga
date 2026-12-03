@@ -16,7 +16,7 @@ export const BUCKETS = [
 export function bucketCounts(budgets: number[]) {
   return BUCKETS.map((b, i) => ({
     ...b,
-    count: budgets.filter((v) => (i === 0 ? v <= b.max : i === BUCKETS.length - 1 ? v > b.min : v > b.min && v <= b.max)).length,
+    count: budgets.filter((v) => (i === 0 ? v <= b.max : i === BUCKETS.length - 1 ? v >= b.min : i === BUCKETS.length - 2 ? v > b.min && v < b.max : v > b.min && v <= b.max)).length,
   }));
 }
 
