@@ -693,6 +693,7 @@ body:has(.fl-landing) .site-header { display: none; }
 @keyframes fl-flash-vertical {
   0%, 100% { transform: rotate(90deg) scale(1); }
   40% { transform: rotate(90deg) scale(1.22); }
+}
 
 /*
  * 방 화면 PC 레이아웃(.desk): Figma "여가 · 랜딩 / 방장 화면" 토큰.
