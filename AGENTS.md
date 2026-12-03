@@ -16,3 +16,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 5. 보고는 5줄 이내: 바꾼 것, 개발자가 확인할 위치, 문제나 남은 것. 표·코드 전문·긴 설명은 개발자가 요청할 때만.
 6. TASKS.md 갱신은 바뀐 항목만 한두 줄로.
 7. 이전 지시와 이 규칙이 부딪히면 이 규칙을 따라.
+8. 새 브랜치를 만들지 말고 main에서 작업한다. 커밋만 하고, 푸시는 개발자가 '올려'라고 할 때만 한다.
