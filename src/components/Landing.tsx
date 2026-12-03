@@ -2,9 +2,10 @@
 // 첫 화면(로그인 전): Figma "여가 / 랜딩 v3 · 1280" 디자인. 글꼴은 이 화면에서만 Noto Sans KR(.fl-landing), 앱 나머지는 기존 글꼴.
 // 섹션 0 첫 화면 → 1 여가가 하는 일 → 1-1 사실 띠 → 2 어디로 갈까 → 3 단톡방 → 4 PC·휴대폰 → 5 사용자 이야기 → 6 마지막 → 푸터
 // 스크롤 등장 애니메이션은 LandingMotion 의 Motion(.m 요소를 --i 순서로 등장)과 Parallax(배경 장식)가 맡는다.
+// 시퀀스 연출(핀 등장, 채팅 순서 도착, 흐르는 카드 띠, 떠다니는 카드)은 시간표를 CSS 변수(--k, --t)로 넘기고 globals.css 의 keyframes 가 재생한다.
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Motion, Parallax, Stories } from "@/components/LandingMotion";
+import { CountUp, Motion, Parallax } from "@/components/LandingMotion";
 import { mi } from "@/components/motionUtil";
 
 const START = "/login?next=/new";
@@ -42,12 +43,15 @@ const CHARACTERS: { bg: string; layers: Layer[] }[] = [
     { inset: "12.08% 20% 45.73% 20%", pos: "-9.6px -4.533px", img: "char_gradcap" },
   ] },
 ];
-function Character({ i }: { i: number }) {
+// drop: 빼는 레이어, tint: 색조를 돌리는 레이어(옷·배경만 바꿔 같은 일러스트 스타일로 새 인물을 만든다)
+type Variant = { i: number; drop?: string[]; tint?: Record<string, number> };
+function Character({ i, drop = [], tint = {} }: Variant) {
   const c = CHARACTERS[i];
+  const hue = (k: string) => (tint[k] ? { filter: `hue-rotate(${tint[k]}deg)` } : undefined);
   return <span className="fl-char" aria-hidden>
-    <img src={`${A}${c.bg}.svg`} alt="" className="fl-char-bg" />
-    {c.layers.map((l) => {
-      const style = { inset: l.inset, maskImage: `url(${A}char_hoodie.svg)`, maskPosition: l.pos, maskSize: "57.6px 57.6px", maskRepeat: "no-repeat", maskMode: "alpha", maskClip: "no-clip", maskComposite: "intersect" } as CSSProperties;
+    <img src={`${A}${c.bg}.svg`} alt="" className="fl-char-bg" style={hue(c.bg)} />
+    {c.layers.filter((l) => !drop.includes(l.img)).map((l) => {
+      const style = { ...hue(l.img), inset: l.inset, maskImage: `url(${A}char_hoodie.svg)`, maskPosition: l.pos, maskSize: "57.6px 57.6px", maskRepeat: "no-repeat", maskMode: "alpha", maskClip: "no-clip", maskComposite: "intersect" } as CSSProperties;
       return <span key={l.img} className="fl-char-layer" style={style}>
         {l.wrap ? <span style={{ position: "absolute", inset: l.wrap }}><img src={`${A}${l.img}.svg`} alt="" /></span> : <img src={`${A}${l.img}.svg`} alt="" />}
       </span>;
@@ -55,18 +59,37 @@ function Character({ i }: { i: number }) {
   </span>;
 }
 
-const STORIES = [
-  { text: "단톡방에서 날짜 정리하다 지쳤는데, 링크 하나 보내니까 알아서 모였어요", who: "방장 · 대학생", c: 0 },
-  { text: "설문 몇 개 누르니까 끝나서 바쁠 때도 부담이 없었어요", who: "참여자 · 사회초년생", c: 1 },
-  { text: "예산 얘기를 꺼내기 어려웠는데 구간으로만 보여서 편했어요", who: "방장 · 졸업 여행", c: 2 },
+const STORIES: { text: string; who: string; v: Variant }[] = [
+  { text: "단톡방에서 날짜 정리하다 지쳤는데, 링크 하나 보내니까 알아서 모였어요", who: "방장 · 대학생", v: { i: 0 } },
+  { text: "설문 몇 개 누르니까 끝나서 바쁠 때도 부담이 없었어요", who: "참여자 · 사회초년생", v: { i: 1 } },
+  { text: "예산 얘기를 꺼내기 어려웠는데 구간으로만 보여서 편했어요", who: "방장 · 졸업 여행", v: { i: 2 } },
+  { text: "날짜만 누르면 돼서 수업 중에도 금방 답했어요", who: "참여자 · 대학생", v: { i: 0, tint: { char_hoodie1: 150, char_background: 40 } } },
+  { text: "누가 언제 되는지 한눈에 보여서 다시 물어볼 일이 없었어요", who: "방장 · 주말 여행", v: { i: 2, drop: ["char_gradcap"], tint: { char_sweater: 130, char_background1: -60 } } },
+  { text: "확정되자마자 할 일이 나뉘어서 준비가 편했어요", who: "참여자 · 직장인", v: { i: 1, tint: { char_greenshirt: 95, char_circlebg: 70 } } },
 ];
 
+// 등장 순서: 강릉 → 부산 → 여수 → 제주 (배열 순서 = 등장 순서)
 const PINS = [
-  { name: "강릉", left: 342.4, top: -12.62, photo: "photo_gangneung.png", votes: "1표" },
-  { name: "제주", left: 73.84, top: 473.03, photo: "photo_jeju.png", votes: "2표" },
-  { name: "여수", left: 177.28, top: 342.39, photo: "photo_yeosu.png", votes: "1표" },
-  { name: "부산", left: 341.36, top: 231.3, photo: "photo_busan_lg.png", votes: "3표", big: true },
+  { name: "강릉", left: 342.4, top: -12.62, photo: "photo_gangneung.png", votes: 1 },
+  { name: "부산", left: 341.36, top: 231.3, photo: "photo_busan_lg.png", votes: 3, big: true },
+  { name: "여수", left: 177.28, top: 342.39, photo: "photo_yeosu.png", votes: 1 },
+  { name: "제주", left: 73.84, top: 473.03, photo: "photo_jeju.png", votes: 2 },
 ];
+
+// 채팅 시간표(초, 장면이 보인 시점 기준). 입력 중 0.6초 → 말풍선 등장, 다음 메시지는 0.8초 뒤에 입력 시작
+const CHAT = [
+  { a: "준", n: "준호", t: "여행 가자!", at: 0.6 },
+  { a: "서", n: "서연", t: "언제?", at: 2.0 },
+  { a: "지", n: "지우", t: "나 이날 돼", at: 3.4 },
+] as const;
+const T = (t: number) => ({ "--t": t }) as CSSProperties;
+
+// 마지막 화면의 여행지 알약 띠 (앞 4개는 기존 사진, 뒤 4개는 점 아이콘)
+const CHIPS: { t: string; photo?: string }[] = [
+  { t: "강릉 바다", photo: "photo_gangneung.png" }, { t: "부산 야경", photo: "photo_busan_sm.png" }, { t: "여수 밤바다", photo: "photo_yeosu.png" }, { t: "제주 오름", photo: "photo_jeju.png" },
+  { t: "경주" }, { t: "전주" }, { t: "속초" }, { t: "통영" },
+];
+const bob = (dur: number, amp: number, delay: number) => ({ "--dur": `${dur}s`, "--amp": `${amp}px`, "--dl": `${delay}s` }) as CSSProperties;
 
 // 조율 현황 히트맵 4줄×7칸. 0 회색 · 1 연함 · 2 중간 · 3 진함
 const HEAT_B = [[0, 1, 1, 2, 1, 2, 2], [1, 1, 2, 1, 2, 2, 2], [1, 2, 1, 1, 2, 3, 3], [2, 1, 1, 2, 1, 2, 2]];
@@ -74,6 +97,8 @@ const CAL_SEL = new Set([18, 19, 20, 21, 26, 27]);
 
 export default function Landing() {
   return <Parallax className="fl-landing">
+    {/* 스크립트가 실행되는 환경에서만 등장 애니메이션의 "숨김" 규칙을 켠다. 실패·차단되면 내용은 처음부터 다 보인다 */}
+    <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js-anim')" }} />
     {/* 랜딩 전용 글꼴. 앱 나머지는 카페24 써라운드라 이 화면에서만 불러온다 */}
     {/* eslint-disable-next-line @next/next/no-page-custom-font */}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" precedence="default" />
@@ -188,12 +213,12 @@ export default function Landing() {
         <div className="fl-map-wrap">
           <div className="fl-map" aria-hidden>
             <img src={`${A}s2_map.svg`} alt="" className="fl-map-img m m-fade" style={{ ...mi(0), left: 132.4, top: 2.02, width: 343, height: 612 }} />
-            {PINS.map((p, i) => <div key={p.name} className={`fl-pin m m-pop ${p.big ? "big" : ""}`} style={{ ...mi(i + 1), left: p.left, top: p.top }}>
+            {PINS.map((p, i) => <div key={p.name} className={`fl-pin pin-seq ${p.big ? "big" : ""}`} style={{ "--k": i, left: p.left, top: p.top } as CSSProperties}>
               <span className="tail"><span><img src={`${A}pin_tail.svg`} alt="" /></span></span>
               <span className="pin-ring"><img src={`${A}${p.big ? "pin_ring_lg" : "pin_ring"}.svg`} alt="" /></span>
               <img src={`${A}${p.photo}`} alt="" className="photo" width={p.big ? 128 : 96} height={p.big ? 128 : 96} />
               <span className="name">{p.name}</span>
-              <span className={`vote ${p.big ? "top" : ""}`}>{p.votes}</span>
+              <span className="vote vote-seq"><CountUp to={p.votes} suffix="표" delay={0.95 + i * 0.12} duration={0.5} /></span>
             </div>)}
           </div>
         </div>
@@ -223,30 +248,34 @@ export default function Landing() {
             <Link href={START} className="fl-cta">여행방 만들기</Link>
           </div>
         </div>
-        <div className="fl-scene">
-          <div className="fl-chat m m-left" style={mi(2)} aria-hidden>
+        <Motion className="fl-scene" threshold={0.35}>
+          <div className="fl-chat m m-left" style={mi(0)} aria-hidden>
             <div className="top"><b>졸업 여행 모임</b><span>5명</span></div>
             <div className="body">
-              {([["준", "준호", "여행 가자!"], ["서", "서연", "언제?"], ["지", "지우", "나 이날 돼"]] as const).map(([a, n, t], i) => <div key={n} className="row m m-pop" style={mi(3 + i)}>
-                <Av n={a} size={34} /><div><small>{n}</small><span className="bub">{t}</span></div>
+              {CHAT.map((c) => <div key={c.n} className="row" style={T(c.at)}>
+                <span className="seq-in"><Av n={c.a} size={34} /></span>
+                <div className="col"><small className="seq-in">{c.n}</small><span className="bub seq-bub">{c.t}</span><span className="typing seq-typing"><i /><i /><i /></span></div>
               </div>)}
-              <div className="row me m m-pop" style={mi(6)}><span className="bub me">부산 어때?</span></div>
-              <div className="row me m m-pop" style={mi(7)}>
-                <div className="linkcard"><span className="ic"><img src={`${A}i_plane20.svg`} alt="" /></span><div><b>여가 · 겨울 졸업 여행</b><small>날짜·예산·여행지 응답하기</small><em>yeoga.vercel.app</em></div></div>
+              <div className="row me" style={T(4.8)}><div className="col"><span className="bub me seq-bub">부산 어때?</span><span className="typing me seq-typing"><i /><i /><i /></span></div></div>
+              <div className="row me" style={T(6.2)}>
+                <div className="col">
+                  <div className="linkcard seq-bub"><span className="ic"><img src={`${A}i_plane20.svg`} alt="" /></span><div><b>여가 · 겨울 졸업 여행</b><small>날짜·예산·여행지 응답하기</small><em>yeoga.vercel.app</em></div></div>
+                  <span className="typing me seq-typing"><i /><i /><i /></span>
+                </div>
               </div>
             </div>
           </div>
-          <span className="fl-turn m m-pop" style={mi(8)} aria-hidden><img src={`${A}i_arrow26.svg`} alt="" /></span>
-          <div className="fl-pack m m-right" style={mi(9)} aria-hidden>
+          <span className="fl-turn seq-flash" style={T(6.95)} aria-hidden><img src={`${A}i_arrow26.svg`} alt="" /></span>
+          <div className="fl-pack m m-right" style={mi(1)} aria-hidden>
             <div className="sum">
               <div className="sum-head"><b>여가가 정리했어요</b><span>예시</span></div>
-              <div className="sum-row"><span className="ic"><img src={`${A}i_people22.svg`} alt="" /></span><div><small>참여</small><b>4명</b></div></div>
-              <div className="sum-row"><span className="ic"><img src={`${A}i_calendar.svg`} alt="" /></span><div><small>모두 되는 날</small><b>12월 5~6일</b></div></div>
-              <div className="sum-row"><img src={`${A}photo_busan_sm.png`} alt="" className="ph" width={44} height={44} /><div><small>여행지 1위</small><b>부산</b></div></div>
+              <div className="sum-row" style={T(7.5)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><span className="ic seq-fill"><img src={`${A}i_people22.svg`} alt="" /></span><div className="seq-fill"><small>참여</small><b>4명</b></div></div>
+              <div className="sum-row" style={T(8.2)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><span className="ic seq-fill"><img src={`${A}i_calendar.svg`} alt="" /></span><div className="seq-fill"><small>모두 되는 날</small><b>12월 5~6일</b></div></div>
+              <div className="sum-row" style={T(8.9)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><img src={`${A}photo_busan_sm.png`} alt="" className="ph seq-fill" width={44} height={44} /><div className="seq-fill"><small>여행지 1위</small><b>부산</b></div></div>
             </div>
             <div className="fl-pill white fl-friends fl-float" style={{ left: 200, top: 0 }}><span><Av n="민" /><Av n="준" /><Av n="서" /><Av n="지" /></span>4명 응답</div>
           </div>
-        </div>
+        </Motion>
       </div>
     </Motion>
 
@@ -294,32 +323,49 @@ export default function Landing() {
 
     {/* ───── 섹션 5 · 사용자 이야기 ───── */}
     <Motion as="section" className="fl-sec fl-s5">
-      <div className="fl-canvas fl-pad">
-        <img src={`${A}s5_blur.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: -140 - 100, top: 460 - 100, width: 420 * 1.4762, height: 420 * 1.4762 }} />
-        <img src={`${A}s5_curve.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: 700, top: -300, width: 760, height: 722 }} />
-        <img src={`${A}dots_760.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
-        <Stories
-          head={<div className="fl-s5-title"><div className="row"><h2>이런 친구들을<br />위해 만들었어요</h2><span className="tag">예시 사용자</span></div><p>예시로 구성한 내용이에요</p></div>}
-          items={STORIES.map((s, i) => <figure key={s.who} className="fl-story m" style={mi(i + 1)}>
-            <span className="q" aria-hidden>“</span>
-            <blockquote>{s.text}</blockquote>
-            <figcaption><Character i={s.c} /><b>{s.who}</b></figcaption>
-          </figure>)}
-        />
+      <div className="fl-decor" aria-hidden>
+        <img src={`${A}s5_blur.svg`} alt="" className="fl-abs fl-par" style={{ left: -140 - 100, top: 460 - 100, width: 420 * 1.4762, height: 420 * 1.4762 }} />
+        <img src={`${A}s5_curve.svg`} alt="" className="fl-abs fl-par" style={{ left: 700, top: -300, width: 760, height: 722 }} />
+        <img src={`${A}dots_760.svg`} alt="" className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
+      </div>
+      <div className="fl-canvas fl-s5-top">
+        <div className="fl-s5-title m" style={mi(0)}><div className="row"><h2>이런 친구들을<br />위해 만들었어요</h2><span className="tag">예시 사용자</span></div><p>예시로 구성한 내용이에요</p></div>
+      </div>
+      {/* 카드 줄이 오른쪽에서 왼쪽으로 계속 흐른다. 같은 세트를 세 번 이어 붙여(한 세트만큼 이동하면 처음과 똑같아진다) 넓은 화면에서도 끊김 없이 이어지고, 마우스를 올리면 멈춘다 */}
+      <div className="fl-marquee m" style={mi(1)} role="region" aria-label="사용자 이야기">
+        <div className="fl-marquee-track">
+          {[0, 1, 2].map((set) => <div key={set} className="fl-marquee-set" aria-hidden={set > 0 ? true : undefined}>
+            {STORIES.map((st) => <figure key={st.who} className="fl-story">
+              <span className="q" aria-hidden>“</span>
+              <blockquote>{st.text}</blockquote>
+              <figcaption><Character {...st.v} /><b>{st.who}</b></figcaption>
+            </figure>)}
+          </div>)}
+        </div>
       </div>
     </Motion>
 
     {/* ───── 섹션 6 · 마지막 행동 유도 ───── */}
     <Motion as="section" className="fl-sec fl-s6">
       <div className="fl-canvas fl-s6-in">
-        <img src={`${A}s6_blur_a.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: 980 - 90, top: 380 - 90, width: 420 * 1.4286, height: 420 * 1.4286 }} />
-        <img src={`${A}s6_blur_b.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: -120 - 90, top: -160 - 90, width: 460 * 1.3914, height: 460 * 1.3914 }} />
-        <img src={`${A}s6_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 640 }} />
+        <img src={`${A}s6_blur_a.svg`} alt="" aria-hidden className="fl-abs fl-par fl-drift" style={{ left: 980 - 90, top: 380 - 90, width: 420 * 1.4286, height: 420 * 1.4286 }} />
+        <img src={`${A}s6_blur_b.svg`} alt="" aria-hidden className="fl-abs fl-par fl-drift fl-drift-b" style={{ left: -120 - 90, top: -160 - 90, width: 460 * 1.3914, height: 460 * 1.3914 }} />
+        <img src={`${A}s6_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 720 }} />
         <h2 className="m" style={mi(0)}>이번 여행은<br />진짜로 가 봐요</h2>
         <Link href={START} className="fl-cta white m" style={mi(1)}>시작하기</Link>
-        <div className="fl-fc a m m-pop" style={mi(2)} aria-hidden><div className="in fl-float"><span className="avs"><Av n="민" size={30} /><Av n="준" size={30} /><Av n="서" size={30} /><Av n="지" size={30} /></span><div><small>참여</small><b>4명</b></div></div></div>
-        <div className="fl-fc b m m-pop" style={mi(3)} aria-hidden><div className="in fl-float fl-float-b"><img src={`${A}photo_busan_sm.png`} alt="" width={44} height={44} className="ph" /><div><small>여행지 1위</small><b>부산</b></div></div></div>
-        <div className="fl-fc c m m-pop" style={mi(4)} aria-hidden><div className="in fl-float"><span className="ic"><img src={`${A}i_calendar.svg`} alt="" /></span><div><small>모두 되는 날</small><b>12월 5일</b></div></div></div>
+        <div className="fl-chipbar m" style={mi(2)} aria-hidden>
+          <div className="fl-chipbar-track">
+            {[0, 1, 2].map((set) => <div key={set} className="fl-chipbar-set">
+              {[...CHIPS, ...CHIPS].map((c, k) => <span key={`${c.t}${k}`} className={`fl-chip ${k >= CHIPS.length ? "dup" : ""}`}>{c.photo ? <img src={`${A}${c.photo}`} alt="" className="cp" /> : <img src={`${A}band_dot.svg`} alt="" className="cd" />}{c.t}</span>)}
+            </div>)}
+          </div>
+        </div>
+        <div className="fl-fc a m m-pop" style={mi(3)} aria-hidden><div className="in fl-bob" style={bob(5.2, -12, -0.8)}><span className="avs"><Av n="민" size={30} /><Av n="준" size={30} /><Av n="서" size={30} /><Av n="지" size={30} /></span><div><small>참여</small><b>4명</b></div></div></div>
+        <div className="fl-fc b m m-pop" style={mi(4)} aria-hidden><div className="in fl-bob" style={bob(6.4, -9, -2.6)}><img src={`${A}photo_busan_sm.png`} alt="" width={44} height={44} className="ph" /><div><small>여행지 1위</small><b>부산</b></div></div></div>
+        <div className="fl-fc c m m-pop" style={mi(5)} aria-hidden><div className="in fl-bob" style={bob(4.6, -14, -1.7)}><span className="ic"><img src={`${A}i_calendar.svg`} alt="" /></span><div><small>모두 되는 날</small><b>12월 5일</b></div></div></div>
+        <div className="fl-fc d m m-pop" style={mi(6)} aria-hidden><div className="in fl-bob" style={bob(6.9, -11, -3.9)}><span className="ic"><img src={`${A}i_people22.svg`} alt="" /></span><div><small>응답</small><b>4/5명</b></div></div></div>
+        <div className="fl-fc e m m-pop" style={mi(7)} aria-hidden><div className="in fl-bob" style={bob(5.7, -8, -4.4)}><span className="ic solid"><img src={`${A}i_chart.svg`} alt="" /></span><div><small>추천 예산</small><b>25만 원</b></div></div></div>
+        <div className="fl-fc f m m-pop" style={mi(8)} aria-hidden><div className="in fl-bob" style={bob(4.2, -13, -0.3)}><span className="ic solid"><img src={`${A}i_plane20.svg`} alt="" /></span><div><small>출발까지</small><b>D-12</b></div></div></div>
       </div>
     </Motion>
 

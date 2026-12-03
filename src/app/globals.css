@@ -520,21 +520,19 @@ body:has(.fl-landing) .site-header { display: none; }
 .fl-s4-text p { font-size: 18px; line-height: 1.6; letter-spacing: -.09px; color: #c9d3e6; }
 .fl-s4-text .fl-cta { margin-top: 8px; }
 
-/* 섹션 5 */
-.fl-s5 { background: var(--fl-bg); } .fl-s5 .fl-canvas { min-height: 760px; display: flex; flex-direction: column; justify-content: center; gap: 44px; }
-.fl-s5-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+/* 섹션 5 · 카드 줄이 오른쪽에서 왼쪽으로 계속 흐른다 */
+.fl-s5 { background: var(--fl-bg); display: flex; flex-direction: column; justify-content: center; gap: 44px; min-height: 760px; padding: 72px 0; }
+.fl-decor { position: absolute; top: 0; left: 50%; width: 1280px; height: 760px; margin-left: -640px; pointer-events: none; }
+.fl-s5-top { padding: 0 48px; }
 .fl-s5-title .row { display: flex; align-items: flex-end; gap: 16px; } .fl-s5-title h2 { font-size: 52px; line-height: 1.25; letter-spacing: -1.56px; white-space: nowrap; }
 .fl-s5-title .tag { margin-bottom: 4px; padding: 5px 12px; border-radius: 999px; background: var(--fl-b50); color: var(--fl-brand); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .fl-s5-title p { margin-top: 12px; font-size: 16px; line-height: 1.55; color: var(--fl-sub); letter-spacing: -.08px; }
-.fl-arrows { display: flex; gap: 12px; }
-.fl-arrow { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--fl-line); border-radius: 50%; background: #fff; box-shadow: var(--fl-shadow-s); cursor: pointer; transition: transform .15s; }
-.fl-arrow.on { background: var(--fl-brand); border-color: var(--fl-brand); } .fl-arrow:hover { transform: scale(1.06); } .fl-arrow:active { transform: scale(.95); }
-.fl-arrow img { width: 22px; height: 22px; }
-.fl-story-grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.fl-story-grid[data-shift] .fl-story { animation: fl-shift .45s var(--ease-out) both; }
-@keyframes fl-shift { from { opacity: 0; transform: translateX(26px); } }
-.fl-story { display: flex; flex-direction: column; gap: 14px; height: 320px; padding: 30px 32px; border-radius: 24px; background: #fff; box-shadow: var(--fl-shadow); transition: transform .25s var(--ease), box-shadow .25s; }
-.fl-story:hover { transform: translateY(-5px); }
+.fl-marquee { position: relative; overflow: hidden; padding: 24px 0 44px; margin: -24px 0 -44px; }
+.fl-marquee-track { display: flex; width: max-content; animation: fl-flow 40s linear infinite; will-change: transform; }
+.fl-marquee:hover .fl-marquee-track { animation-play-state: paused; }
+.fl-marquee-set { display: flex; gap: 24px; padding-right: 24px; }
+@keyframes fl-flow { to { transform: translate3d(-33.3333%, 0, 0); } }
+.fl-story { display: flex; flex-direction: column; gap: 14px; flex: none; width: 378px; height: 320px; padding: 30px 32px; border-radius: 24px; background: #fff; box-shadow: var(--fl-shadow); }
 .fl-story .q { font-size: 64px; font-weight: 900; line-height: .6; letter-spacing: -1.92px; color: var(--fl-brand); height: 28px; }
 .fl-story blockquote { flex: 1; font-size: 20px; font-weight: 500; line-height: 1.55; letter-spacing: -.1px; }
 .fl-story figcaption { display: flex; align-items: center; gap: 14px; } .fl-story figcaption b { font-size: 16px; font-weight: 700; letter-spacing: -.08px; line-height: 1.55; }
@@ -542,18 +540,26 @@ body:has(.fl-landing) .site-header { display: none; }
 .fl-char-bg { position: absolute; inset: 5%; width: 90%; height: 90%; }
 .fl-char-layer { position: absolute; display: block; mask-mode: alpha; } .fl-char-layer > img, .fl-char-layer > span > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* 섹션 6 */
+/* 섹션 6 · 계속 떠다니는 카드 + 여행지 알약 띠 */
 .fl-s6 { background: var(--fl-brand); color: #fff; }
-.fl-s6-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; height: 640px; padding: 72px 48px; text-align: center; }
+.fl-s6-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; height: 720px; padding: 72px 48px; text-align: center; }
 .fl-s6 h2 { position: relative; font-size: 64px; line-height: 1.25; letter-spacing: -1.92px; }
 .fl-s6 .fl-cta { position: relative; }
+.fl-chipbar { position: relative; width: 100vw; flex: none; overflow: hidden; padding: 12px 0 22px; margin: -12px 0 -22px; }
+.fl-chipbar-track { display: flex; width: max-content; animation: fl-flow-l 64s linear infinite; will-change: transform; }
+.fl-chipbar-set { display: flex; gap: 12px; padding-right: 12px; }
+@keyframes fl-flow-l { to { transform: translate3d(-33.3333%, 0, 0); } }
+.fl-chip { display: flex; align-items: center; gap: 8px; padding: 10px 16px 10px 10px; border-radius: 999px; background: #fff; color: var(--fl-ink); box-shadow: var(--fl-shadow-s); font-size: 14px; font-weight: 700; letter-spacing: -.07px; line-height: 1.55; white-space: nowrap; }
+.fl-chip .cp { width: 28px; height: 28px; border: 2px solid #fff; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--fl-line); }
+.fl-chip .cd { width: 10px; height: 10px; margin: 0 6px 0 4px; }
 .fl-fc { position: absolute; }
-.fl-fc.a { left: 120px; top: 91.7px; transform: rotate(-6deg); } .fl-fc.b { left: 943px; top: 120px; transform: rotate(5deg); } .fl-fc.c { left: 184.5px; top: 440px; transform: rotate(4deg); }
+.fl-fc.a { left: 120px; top: 91.7px; transform: rotate(-6deg); } .fl-fc.b { left: 943px; top: 120px; transform: rotate(5deg); } .fl-fc.c { left: 184.5px; top: 580px; transform: rotate(4deg); }
+.fl-fc.d { left: 1040px; top: 330px; transform: rotate(-5deg); } .fl-fc.e { left: 52px; top: 300px; transform: rotate(3deg); } .fl-fc.f { left: 880px; top: 590px; transform: rotate(-3deg); }
 .fl-fc .in { display: flex; align-items: center; gap: 12px; padding: 14px 20px 14px 16px; border-radius: 18px; background: #fff; box-shadow: var(--fl-shadow); color: var(--fl-ink); text-align: left; white-space: nowrap; line-height: 1.55; }
 .fl-fc .avs { display: flex; } .fl-fc .avs .fl-av { margin-right: -8px; } .fl-fc .avs .fl-av:last-child { margin-right: 0; }
 .fl-fc small { display: block; font-size: 12px; font-weight: 500; color: var(--fl-sub); } .fl-fc b { display: block; font-size: 20px; letter-spacing: -.1px; }
 .fl-fc .ph { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
-.fl-fc .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--fl-b50); } .fl-fc .ic img { width: 22px; height: 22px; }
+.fl-fc .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--fl-b50); } .fl-fc .ic.solid { background: var(--fl-brand); } .fl-fc .ic img { width: 22px; height: 22px; }
 
 /* 푸터 */
 .fl-footer { display: flex; align-items: center; gap: 24px; max-width: 1280px; margin: 0 auto; padding: 32px 48px 40px; border-top: 1px solid var(--fl-line); background: var(--fl-bg); font-size: 14px; }
@@ -561,21 +567,74 @@ body:has(.fl-landing) .site-header { display: none; }
 .fl-footer span { flex: 1; color: var(--fl-mute); letter-spacing: -.07px; } .fl-footer a { font-weight: 500; color: var(--fl-sub); text-decoration: underline; letter-spacing: -.07px; }
 .fl-landing:has(.fl-footer) { padding-bottom: 0; }
 
-/* ───── 스크롤 애니메이션 ─────
-   Motion 이 data-m="hide" → "in" 으로 바꾸면 .m 요소가 --i 순서(90ms 간격)로 나타난다. */
+/* ───── 스크롤·등장 애니메이션 ─────
+   숨김은 <html class="js-anim"> 일 때만 적용한다(스크립트가 실패하면 처음부터 다 보임).
+   Motion 이 data-m="hide" → "in" 으로 바꾸면 재생된다. 움직이는 속성은 transform 과 opacity 뿐이다. */
 .m { opacity: 1; transition: opacity .7s var(--ease-out), transform .8s var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms); }
-[data-m="hide"] .m { opacity: 0; transform: translateY(32px); }
-[data-m="hide"] .m.m-left { transform: translateX(-48px); } [data-m="hide"] .m.m-right { transform: translateX(48px); }
-[data-m="hide"] .m.m-pop { transform: scale(.82) translateY(14px); } [data-m="hide"] .m.m-fade { transform: none; }
-[data-m="hide"] .bar { transform: scaleX(0); } .bar { transform-origin: left; transition: transform 1s var(--ease-out) .5s; }
-/* 첫 화면의 장식·카드는 스크롤에 따라 조금씩 다르게 움직인다(--sy: 스크롤 px) */
+.js-anim [data-m="hide"] .m { opacity: 0; transform: translateY(32px); }
+.js-anim [data-m="hide"] .m.m-left { transform: translateX(-48px); } .js-anim [data-m="hide"] .m.m-right { transform: translateX(48px); }
+.js-anim [data-m="hide"] .m.m-pop { transform: scale(.82) translateY(14px); } .js-anim [data-m="hide"] .m.m-fade { transform: none; }
+.js-anim [data-m="hide"] .bar { transform: scaleX(0); } .bar { transform-origin: left; transition: transform 1s var(--ease-out) .5s; }
+
+/* 2) 어디로 갈까: 핀이 강릉 → 부산 → 여수 → 제주 순서로 0.15초 간격, 0 → 110% → 100% (각 0.4초). 다 나온 뒤 득표 배지가 톡 붙는다 */
+.fl-pin { transform-origin: 50% 88%; }
+.js-anim .fl-s2[data-m="hide"] .pin-seq { opacity: 0; transform: scale(0); }
+.js-anim .fl-s2[data-m="hide"] .vote-seq { opacity: 0; transform: scale(.4) translateY(8px); }
+.fl-s2[data-m="in"] .pin-seq { animation: fl-pin-pop .4s var(--ease-out) calc(var(--k) * .15s) both; }
+.fl-s2[data-m="in"] .vote-seq { animation: fl-vote-pop .32s var(--ease-out) calc(.95s + var(--k) * .12s) both; }
+@keyframes fl-pin-pop { 0% { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes fl-vote-pop { 0% { opacity: 0; transform: scale(.4) translateY(8px); } 65% { opacity: 1; transform: scale(1.14) translateY(0); } 100% { opacity: 1; transform: scale(1); } }
+.fl-pin .vote { transform-origin: 0 100%; }
+
+/* 3) 단톡방: 메시지가 위에서부터 하나씩 도착. 입력 중 "···" 0.6초 → 말풍선이 아래에서 올라온다. --t = 말풍선이 나오는 시각(초) */
+.fl-chat .col { position: relative; }
+.fl-chat .typing { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 4px; height: 38px; padding: 0 16px; border-radius: 4px 16px 16px 16px; background: #fff; opacity: 0; pointer-events: none; }
+.fl-chat .typing.me { left: auto; right: 0; border-radius: 16px 4px 16px 16px; background: var(--fl-b100); }
+.fl-chat .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--fl-mute); }
+.js-anim .fl-scene[data-m="hide"] :is(.seq-in, .seq-bub, .seq-fill, .skel) { opacity: 0; }
+.js-anim .fl-scene[data-m="hide"] .skel { opacity: 1; }
+.fl-scene[data-m="in"] .seq-in { animation: fl-fade-in .25s ease-out calc(var(--t) * 1s - .6s) both; }
+.fl-scene[data-m="in"] .seq-typing { animation: fl-typing .6s ease-out calc(var(--t) * 1s - .6s) both; }
+.fl-scene[data-m="in"] .seq-typing i { animation: fl-dot .6s ease-in-out calc(var(--t) * 1s - .6s) 1 both; }
+.fl-scene[data-m="in"] .seq-typing i:nth-child(2) { animation-delay: calc(var(--t) * 1s - .45s); } .fl-scene[data-m="in"] .seq-typing i:nth-child(3) { animation-delay: calc(var(--t) * 1s - .3s); }
+.fl-scene[data-m="in"] .seq-bub { animation: fl-bub-in .38s var(--ease-out) calc(var(--t) * 1s) both; }
+@keyframes fl-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fl-typing { 0% { opacity: 0; transform: translateY(8px); } 14% { opacity: 1; transform: none; } 86% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes fl-dot { 0%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-3px); opacity: 1; } }
+@keyframes fl-bub-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+/* 링크 카드 뒤: 가운데 화살표가 한 번 반짝 → 오른쪽 정리 카드 항목이 하나씩 채워진다 */
+.fl-turn { position: relative; }
+.fl-turn::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--fl-brand); opacity: 0; pointer-events: none; }
+.fl-scene[data-m="in"] .seq-flash { animation: fl-flash .6s var(--ease-out) calc(var(--t) * 1s) both; }
+.fl-scene[data-m="in"] .seq-flash::after { animation: fl-ring .8s ease-out calc(var(--t) * 1s) forwards; }
+@keyframes fl-flash { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.22); } }
+@keyframes fl-ring { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+.fl-pack .sum-row { position: relative; }
+.fl-pack .skel { opacity: 0; position: absolute; inset: 12px 14px; display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+.fl-pack .skel i { position: absolute; border-radius: 6px; background: #e4ebf8; }
+.fl-pack .skel .b { left: 0; top: 0; width: 44px; height: 44px; border-radius: 12px; } .fl-pack .skel .l1 { left: 58px; top: 6px; width: 54px; height: 10px; } .fl-pack .skel .l2 { left: 58px; top: 24px; width: 110px; height: 14px; }
+.fl-scene[data-m="in"] .seq-fill { animation: fl-fill .45s var(--ease-out) calc(var(--t) * 1s) both; }
+.fl-scene[data-m="in"] .skel { animation: fl-skel-out .3s ease-out calc(var(--t) * 1s) both; }
+@keyframes fl-fill { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes fl-skel-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* 4) 마지막 화면: 카드마다 다른 주기(4~7초)·높이로 계속 둥실둥실, 배경 빛 덩어리는 아주 천천히 */
+.fl-bob { animation: fl-bob2 var(--dur, 5s) ease-in-out var(--dl, 0s) infinite; will-change: transform; }
+@keyframes fl-bob2 { 50% { transform: translate3d(0, var(--amp, -10px), 0); } }
+.fl-drift { animation: fl-drift 26s ease-in-out infinite alternate; will-change: transform; } .fl-drift-b { animation-duration: 34s; animation-delay: -9s; }
+@keyframes fl-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(46px, -30px, 0) scale(1.07); } }
+
+/* 첫 화면의 장식은 스크롤에 따라 조금씩 다르게 움직인다(--sy: 스크롤 px) */
 .fl-par { translate: 0 calc(var(--sy, 0) * -.07px); will-change: translate; }
 .fl-hero .fl-par { translate: 0 calc(var(--sy, 0) * .1px); }
-/* 떠 있는 카드: 천천히 위아래로 */
+/* 떠 있는 카드(첫 화면·단톡방·목업): 천천히 위아래로 */
 .fl-float { animation: fl-bob 5s ease-in-out infinite; } .fl-float-b { animation-delay: -2.4s; }
 @keyframes fl-bob { 50% { translate: 0 -8px; } }
 .fl-visual-wrap:hover .fl-dash { transform: rotate(3deg) translateY(-4px); } .fl-dash { transition: transform .5s var(--ease-out); }
-.fl-fc .in { will-change: translate; }
+
+/* 하이드레이션이 끝나지 않은 채(번들 로드 실패 등) 5초가 지나면 숨겨 둔 요소를 강제로 보여 준다 */
+.js-anim:not(.m-ready) :is([data-m="hide"] .m, [data-m="hide"] .pin-seq, [data-m="hide"] .vote-seq, [data-m="hide"] :is(.seq-in, .seq-bub, .seq-fill)) { animation: fl-failsafe .01s linear 5s forwards; }
+@keyframes fl-failsafe { to { opacity: 1; transform: none; } }
 
 /* ───── 작은 화면 ───── */
 @media (max-width: 1180px) {
@@ -587,9 +646,9 @@ body:has(.fl-landing) .site-header { display: none; }
   .fl-s2-in { flex-direction: column; min-height: 0; } .fl-map-wrap { zoom: .8; } .fl-s2-text { width: 100%; }
   .fl-scene { flex-direction: column; align-items: stretch; } .fl-turn { align-self: center; transform: rotate(90deg); } .fl-pack { align-self: center; }
   .fl-s4-in { flex-direction: column; min-height: 0; } .fl-mock-wrap { zoom: .9; } .fl-s4-text { width: 100%; }
-  .fl-s5 .fl-canvas { min-height: 0; } .fl-story-grid { grid-template-columns: 1fr; } .fl-story { height: auto; min-height: 260px; }
+  .fl-s5 { min-height: 0; } .fl-s5-top { padding: 0 24px; }
   .fl-band { height: auto; padding: 40px 24px; flex-wrap: wrap; gap: 14px 24px; } .fl-band p { font-size: 32px; }
-  .fl-fc.a { left: 4%; top: 36px; } .fl-fc.b { left: auto; right: 4%; top: 60px; } .fl-fc.c { left: 6%; top: auto; bottom: 36px; }
+  .fl-fc.a { left: 4%; top: 36px; } .fl-fc.b { left: auto; right: 4%; top: 60px; } .fl-fc.c { left: 6%; top: auto; bottom: 36px; } .fl-fc:is(.d, .e, .f) { display: none; }
 }
 @media (max-width: 760px) {
   .fl-pad { padding: 56px 20px; } .fl-copy { padding: 36px 20px 0; } .fl-nav { padding: 0 20px; }
@@ -601,13 +660,19 @@ body:has(.fl-landing) .site-header { display: none; }
   .fl-map-wrap { zoom: .62; margin: 0 auto; } .fl-s2-text h2 { font-size: 36px; } .fl-s2-text p { font-size: 16px; } .fl-search { padding-left: 16px; gap: 10px; } .fl-search .f img { display: none; } .fl-search .sep { display: none; }
   .fl-pack { zoom: .9; } .fl-chat .bub { font-size: 14px; }
   .fl-mock-wrap { zoom: .46; margin: 0 auto -150px; } .fl-s4-text h2 { font-size: 36px; } .fl-s4-text p { font-size: 15px; }
-  .fl-s5-head { flex-direction: column; align-items: flex-start; gap: 20px; } .fl-s5-title .row { flex-wrap: wrap; }
+  .fl-s5-title .row { flex-wrap: wrap; } .fl-story { width: 300px; height: auto; min-height: 280px; padding: 26px 24px; } .fl-story blockquote { font-size: 17px; }
   .fl-band p { font-size: 24px; }
-  .fl-s6-in { height: auto; padding: 150px 20px; } .fl-s6 h2 { font-size: 40px; } .fl-fc { zoom: .8; }
+  .fl-s6-in { height: auto; padding: 150px 20px 190px; } .fl-chip { font-size: 13px; } .fl-s6 h2 { font-size: 40px; } .fl-fc { zoom: .8; }
   .fl-footer { flex-wrap: wrap; padding: 28px 20px 36px; gap: 12px 16px; } .fl-footer span { flex-basis: 100%; order: 3; }
 }
 @media (max-width: 420px) { .fl-copy h1 { font-size: 38px; letter-spacing: -3px; } .fl-piece { zoom: .85; } .fl-map-wrap { zoom: .55; } }
+/* 움직임 줄이기: 흐르는 띠·둥실둥실·등장 효과는 모두 멈추고 최종 모습이 바로 보인다 */
 @media (prefers-reduced-motion: reduce) {
-  [data-m="hide"] .m, [data-m="hide"] .bar { opacity: 1 !important; transform: none !important; }
-  .fl-float { animation: none; } .fl-par { translate: none !important; }
+  .fl-landing *, .fl-landing *::before, .fl-landing *::after { animation: none !important; transition: none !important; }
+  .js-anim [data-m="hide"] :is(.m, .pin-seq, .vote-seq, .seq-in, .seq-bub, .seq-fill, .bar) { opacity: 1 !important; transform: none !important; }
+  .fl-chat .typing, .fl-pack .skel { display: none; }
+  .fl-par { translate: none !important; }
+  .fl-marquee { overflow-x: auto; scrollbar-width: thin; }
+  .fl-marquee-set:not(:first-child), .fl-chipbar-set:not(:first-child), .fl-chip.dup { display: none; }
+  .fl-chipbar { overflow-x: auto; width: 100%; } .fl-chipbar-track { width: max-content; margin: 0 auto; }
 }
