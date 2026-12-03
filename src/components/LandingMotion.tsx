@@ -23,7 +23,8 @@ export function Motion({ as = "div", className = "", children, ...rest }: {
   const Tag = as;
   const content = <Tag data-m="in" className={className} {...rest}>{children}</Tag>;
   const names = className.split(" ");
-  return as === "section" && (names.includes("fl-sec") || names.includes("fl-band"))
+  // 사용자 이야기(fl-s5)부터 아래는 일반 스크롤: 고정·스냅·스크롤 연동 없이 계속 움직이는 효과만 쓴다
+  return as === "section" && (names.includes("fl-sec") || names.includes("fl-band")) && !names.includes("fl-s5") && !names.includes("fl-s6")
     ? <div className="fl-scroll-stage">{content}</div>
     : content;
 }
@@ -31,7 +32,7 @@ export function Motion({ as = "div", className = "", children, ...rest }: {
 // 섹션별 시간표: stag = 등장 요소 사이 간격(ms), pps = 시간표 1초당 스크롤 px (작을수록 빨리 넘어감)
 const SCENES: Record<string, { stag: number; pps: number }> = {
   "fl-s1": { stag: 450, pps: 400 },
-  "fl-band": { stag: 350, pps: 450 },
+  "fl-band": { stag: 350, pps: 100 },
   "fl-s2": { stag: 300, pps: 330 },
   "fl-s3": { stag: 300, pps: 150 },
   "fl-s4": { stag: 450, pps: 400 },
@@ -150,7 +151,9 @@ export function Parallax({ children, className = "" }: { children: ReactNode; cl
             points.length = 0;
             for (const s of sc) points.push({ start: s.start, end: s.end });
             if (points.some((p) => y > p.start + 1 && y < p.end - 1)) return raw;
-            const marks = [...points.flatMap((p) => [p.start, p.end]), max].sort((a, b) => a - b);
+            const last = Math.max(...points.map((p) => p.end));
+            if (y > last + 1) return raw; // 방장은 PC로 이후는 일반 스크롤
+            const marks = points.flatMap((p) => [p.start, p.end]).sort((a, b) => a - b);
             const next = self?.direction !== -1 ? marks.find((m) => m >= y - 1) : [...marks].reverse().find((m) => m <= y + 1);
             return max > 0 ? Math.max(0, Math.min(max, next ?? y)) / max : raw;
           },
