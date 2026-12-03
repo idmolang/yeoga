@@ -5,6 +5,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Logo from "@/components/Logo";
 import FigmaIcon from "@/components/room/desk/FigmaIcon";
 import Menubar, { TRIP_MENU } from "@/components/shell/Menubar";
 import { ShellContext, type ShellHeader, type TripNav } from "@/components/shell/ShellContext";
@@ -66,8 +67,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <button type="button" aria-label="메뉴 열기" aria-expanded={menuOpen} onClick={() => { setOpenedAt(pathname); setOpen(true); }} className="-ml-1 flex size-11 items-center justify-center rounded-lg text-(--f-text) hover:bg-(--f-gray)">
               <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M3 6h16M3 11h16M3 16h16" /></svg>
             </button>
-            <span className="flex size-[26px] items-center justify-center rounded-[7px] bg-(--f-brand) text-white"><FigmaIcon name="plane" size={15} /></span>
-            <span className="text-base font-bold tracking-[-0.005em]">여가</span>
+            <Logo height={20} />
             <span className="min-w-0 flex-1 truncate text-right text-sm text-(--f-sub)">{path[path.length - 1]}</span>
           </div>
 

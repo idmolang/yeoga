@@ -95,7 +95,7 @@ const bob = (dur: number, amp: number, delay: number) => ({ "--dur": `${dur}s`, 
 const HEAT_B = [[0, 1, 1, 2, 1, 2, 2], [1, 1, 2, 1, 2, 2, 2], [1, 2, 1, 1, 2, 3, 3], [2, 1, 1, 2, 1, 2, 2]];
 const CAL_SEL = new Set([18, 19, 20, 21, 26, 27]);
 
-export default function Landing() {
+export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
   return <Parallax className="fl-landing">
     {/* 랜딩 전용 글꼴. 앱 나머지는 카페24 써라운드라 이 화면에서만 불러온다 */}
     {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -109,7 +109,7 @@ export default function Landing() {
         <img src={`${A}ring.svg`} alt="" aria-hidden className="fl-ring fl-par" />
         <nav className="fl-nav m" style={mi(0)} aria-label="메인 메뉴">
           <Link href="/" aria-label="여가 홈"><img src={`${A}logo.png`} alt="여가" className="fl-logo" /></Link>
-          <Link href="/" className="fl-nav-home">홈</Link>
+          <span className="fl-nav-right"><Link href="/" className="fl-nav-home">홈</Link><Link href={loggedIn ? "/" : "/login"} className="fl-nav-login">{loggedIn ? "내 여행으로" : "로그인"}</Link></span>
         </nav>
         <div className="fl-copy">
           <h1 className="m" style={mi(1)}>우리, 여행 가자<span className="fl-dot">.</span><br /><em>이제 진짜로<span className="fl-dot">.</span></em></h1>

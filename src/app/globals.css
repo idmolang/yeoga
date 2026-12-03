@@ -352,6 +352,9 @@ body:has(.fl-landing) .site-header { display: none; }
 .fl-nav { position: relative; z-index: 3; height: 82px; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; }
 .fl-logo { height: 48px; width: 141px; margin-left: -43px; object-fit: cover; }
 .fl-nav-home { font-size: 15px; font-weight: 700; }
+.fl-nav-right { display: flex; align-items: center; gap: 22px; }
+.fl-nav-login { display: inline-flex; align-items: center; height: 38px; padding: 0 18px; border: 1.5px solid var(--fl-brand); border-radius: 12px; color: var(--fl-brand); font-size: 15px; font-weight: 700; white-space: nowrap; transition: background .15s; }
+.fl-nav-login:hover { background: #edf3ff; }
 .fl-copy { position: absolute; z-index: 2; left: 48px; top: 213px; }
 .fl-copy h1 { font-size: 76px; font-weight: 900; line-height: 82px; letter-spacing: -7px; white-space: nowrap; }
 .fl-copy h1 em { font-style: normal; color: var(--fl-brand); }

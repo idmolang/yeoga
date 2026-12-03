@@ -32,7 +32,7 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
     ],
   },
   { id: "rights", title: "내 권리", body: ["내 정보에서 이름을 바꾸거나 탈퇴해 언제든 정보를 지울 수 있어요."] },
-  { id: "contact", title: "문의", body: ["[운영자 이메일]"] },
+  { id: "contact", title: "문의", body: ["loveljh0927@naver.com"] },
 ];
 
 export default function PrivacyPage() {

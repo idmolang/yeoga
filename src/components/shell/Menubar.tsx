@@ -5,6 +5,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Logo from "@/components/Logo";
 import FigmaIcon, { type FigmaIconName } from "@/components/room/desk/FigmaIcon";
 import { useShell } from "@/components/shell/ShellContext";
 import { ddayShort, listStage, stageLabel, type Stage } from "@/lib/stage";
@@ -46,10 +47,7 @@ export default function Menubar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <nav className="flex h-full min-h-0 w-full flex-col gap-1 overflow-y-auto border-r border-(--f-line) bg-(--f-card) px-4 py-5" aria-label="앱 메뉴">
-      <Link href="/" onClick={onNavigate} className="flex shrink-0 items-center gap-2.5 pb-3 pl-2">
-        <span className="flex size-8 items-center justify-center rounded-[9px] bg-(--f-brand) text-white"><FigmaIcon name="plane" size={18} /></span>
-        <span className="text-lg font-bold leading-[1.45] tracking-[-0.005em] text-(--f-text)">여가</span>
-      </Link>
+      <div className="flex shrink-0 items-center pb-3 pl-2 pt-1"><Logo height={26} onClick={onNavigate} /></div>
       <Link href="/new" onClick={onNavigate} className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-(--f-brand) px-5 text-[15px] font-bold text-white transition hover:brightness-110 active:brightness-90">
         <FigmaIcon name="plus" size={18} />
         새 여행 만들기

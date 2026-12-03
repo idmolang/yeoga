@@ -3,6 +3,7 @@
 // 브랜드 영역은 640×800 도화지를 그대로 그리고, 화면 폭에 맞춰 줄여서 보여 준다.
 
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import FigmaIcon from "@/components/room/desk/FigmaIcon";
 import LoginButtons from "@/components/LoginButtons";
 
@@ -98,10 +99,7 @@ function Brand({ compact }: { compact?: boolean }) {
       <span style={abs(380, 540, { background: "#2269f2", padding: "7.2px 11.2px", borderRadius: "12.8px 3.2px 12.8px 12.8px", fontSize: 12, fontWeight: 500, color: "#fff", lineHeight: 1.55 })}>부산 어때?</span>
 
       {/* 로고·한 줄 소개 */}
-      <div style={abs(40, 36, { display: "flex", alignItems: "center", gap: 10 })}>
-        <span className="flex size-8 items-center justify-center rounded-[9px] bg-(--f-brand) text-white"><FigmaIcon name="plane" size={18} /></span>
-        <span className="text-lg font-bold leading-[1.45] text-(--f-text)">여가</span>
-      </div>
+      <div style={abs(40, 36)}><Logo height={28} /></div>
       {!compact && (
         <div style={abs(40, 706, { display: "flex", flexDirection: "column", gap: 6, whiteSpace: "nowrap" })}>
           <p className="text-lg font-bold leading-[1.45] tracking-[-0.005em] text-(--f-text)">우리, 여행 가자. 이제 진짜로.</p>

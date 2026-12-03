@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import Icon from "@/components/Icon";
 import AppShell from "@/components/shell/AppShell";
 import { getUser } from "@/lib/supabase/server";
@@ -41,9 +42,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main-content" className="skip-link">본문으로 바로가기</a>
         <header className="site-header">
           <div className="header-inner">
-            <Link href="/" className="site-logo">
-              여가
-            </Link>
+            <Logo height={28} />
             {!user && <nav className="public-nav" aria-label="메인 메뉴"><Link href="/#how-it-works" className="header-guide">이용 방법</Link><Link href="/login" className="header-login">로그인<Icon name="arrow" className="size-4" /></Link></nav>}
           </div>
         </header>
