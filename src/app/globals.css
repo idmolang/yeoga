@@ -410,6 +410,8 @@ body:has(.fl-landing) .site-header { display: none; }
 .fl-heat .wk, .fl-heat .cells { position: absolute; left: 16px; display: grid; grid-template-columns: repeat(7, 34px); column-gap: 4.5px; }
 .fl-heat .wk { top: 42px; } .fl-heat .wk span { text-align: center; font-size: 11px; font-weight: 500; color: var(--fl-mute); line-height: 17px; }
 .fl-heat .cells { top: 64px; row-gap: 6px; }
+.fl-s1 .fl-heat .cells span { animation: fl-cell .35s var(--ease-out) calc(.9s + var(--c, 0) * .09s) both; }
+@keyframes fl-cell { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
 .fl-heat .cells span { height: 34px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
 .h-g { background: var(--fl-gray); } .h-a { background: var(--fl-b50); } .h-b { background: var(--fl-b100); } .h-c { background: var(--fl-brand); color: #fff; }
 .fl-todo { position: absolute; left: 0; top: 36px; width: 300px; padding: 10px 16px; border-radius: 18px; background: #fff; box-shadow: var(--fl-shadow); }
@@ -580,8 +582,8 @@ body:has(.fl-landing) .site-header { display: none; }
 .fl-pin { transform-origin: 50% 88%; }
 .js-anim .fl-s2[data-m="hide"] .pin-seq { opacity: 0; transform: scale(0); }
 .js-anim .fl-s2[data-m="hide"] .vote-seq { opacity: 0; transform: scale(.4) translateY(8px); }
-.fl-s2[data-m="in"] .pin-seq { animation: fl-pin-pop .4s var(--ease-out) calc(var(--k) * .15s) both; }
-.fl-s2[data-m="in"] .vote-seq { animation: fl-vote-pop .32s var(--ease-out) calc(.95s + var(--k) * .12s) both; }
+.fl-s2[data-m="in"] .pin-seq { animation: fl-pin-pop .4s var(--ease-out) calc(.6s + var(--k) * .5s) both; }
+.fl-s2[data-m="in"] .vote-seq { animation: fl-vote-pop .32s var(--ease-out) calc(2.7s + var(--k) * .3s) both; }
 @keyframes fl-pin-pop { 0% { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes fl-vote-pop { 0% { opacity: 0; transform: scale(.4) translateY(8px); } 65% { opacity: 1; transform: scale(1.14) translateY(0); } 100% { opacity: 1; transform: scale(1); } }
 .fl-pin .vote { transform-origin: 0 100%; }
@@ -677,16 +679,12 @@ body:has(.fl-landing) .site-header { display: none; }
   .fl-chipbar { overflow-x: auto; width: 100%; } .fl-chipbar-track { width: max-content; margin: 0 auto; }
 }
 
-/* Scroll story: preserve section artwork, pin its viewport and scrub its clock. */
-.fl-scroll-story .fl-scroll-track { position: relative; }
-.fl-scroll-story .fl-scroll-stage { position: sticky; top: 0; overflow: clip; }
-.fl-scroll-story .fl-scroll-stage > .fl-sec { min-height: 100svh; translate: 0 var(--scene-pan, 0px); }
+/* Scroll story: 섹션을 화면 높이 stage 에 고정(pin)하고 스크롤로 시계를 돌린다. 클래스는 JS가 1024px 이상·움직임 허용일 때만 붙인다 */
+.fl-scroll-story .fl-scroll-stage { height: 100svh; overflow: clip; }
+.fl-scroll-story .fl-scroll-stage > :is(.fl-sec, .fl-band) { min-height: 100svh; }
+.fl-scroll-story .fl-scroll-stage > .fl-sec { display: flex; flex-direction: column; justify-content: center; }
+.fl-scroll-story .fl-scroll-stage > .fl-band { height: 100svh; }
 .fl-scroll-story .m { transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  .fl-scroll-track, .fl-scroll-stage { height: auto !important; }
-  .fl-scroll-story .fl-scroll-stage { position: static; overflow: visible; }
-  .fl-scroll-story .fl-scroll-stage > .fl-sec { translate: none; }
-}
 
 /* The six requested edge cards remain available on narrow screens too. */
 @media (max-width: 1180px) {

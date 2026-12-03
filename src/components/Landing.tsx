@@ -146,7 +146,7 @@ export default function Landing() {
         <img src={`${A}s1_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
         <div className="fl-head">
           <h2 className="m" style={mi(0)}>말만 하던 여행,<br />여가가 끝까지 데려가요</h2>
-          <p className="m" style={mi(1)}>단톡방에서 흐지부지되던 여행 얘기를<br />모으고, 정리하고, 준비까지 이어 줘요.</p>
+          <p className="m m-keep" style={mi(1)}>단톡방에서 흐지부지되던 여행 얘기를<br />모으고, 정리하고, 준비까지 이어 줘요.</p>
         </div>
         <div className="fl-cards3">
           <article className="fl-fcard m" style={mi(2)}>
@@ -168,8 +168,8 @@ export default function Landing() {
                 <small className="t">12월 · 가능한 사람</small>
                 <div className="wk">{["일", "월", "화", "수", "목", "금", "토"].map((d) => <span key={d}>{d}</span>)}</div>
                 <div className="cells">
-                  {(["g", "g", "a", "a", "a", "b", "c"] as const).map((tone, k) => <span key={k} className={`h-${tone}`}>{k >= 2 ? k - 1 : ""}</span>)}
-                  {[6, 7, 8, 9, 10, 11, 12].map((d) => <span key={d} className={d === 6 ? "h-c" : d === 7 ? "h-b" : "h-a"}>{d}</span>)}
+                  {(["g", "g", "a", "a", "a", "b", "c"] as const).map((tone, k) => <span key={k} className={`h-${tone}`} style={{ "--c": k } as CSSProperties}>{k >= 2 ? k - 1 : ""}</span>)}
+                  {[6, 7, 8, 9, 10, 11, 12].map((d) => <span key={d} className={d === 6 ? "h-c" : d === 7 ? "h-b" : "h-a"} style={{ "--c": d + 1 } as CSSProperties}>{d}</span>)}
                 </div>
               </div>
               <div className="fl-pill brand" style={{ left: 70, top: 178 }}><img src={`${A}i_calcheck16.svg`} alt="" />모두 되는 날  12월 5~6일</div>
@@ -216,14 +216,14 @@ export default function Landing() {
               <span className="pin-ring"><img src={`${A}${p.big ? "pin_ring_lg" : "pin_ring"}.svg`} alt="" /></span>
               <img src={`${A}${p.photo}`} alt="" className="photo" width={p.big ? 128 : 96} height={p.big ? 128 : 96} />
               <span className="name">{p.name}</span>
-              <span className="vote vote-seq"><CountUp to={p.votes} suffix="표" delay={0.95 + i * 0.12} duration={0.5} /></span>
+              <span className="vote vote-seq"><CountUp to={p.votes} suffix="표" delay={2.7 + i * 0.3} duration={0.5} /></span>
             </div>)}
           </div>
         </div>
         <div className="fl-s2-text">
           <h2 className="m" style={mi(1)}>바다, 맛집, 야경.<br />이번엔 어디로<br />갈까요?</h2>
-          <p className="m" style={mi(2)}>가고 싶은 곳을 올리면 친구들이 투표해요</p>
-          <Link href={START} className="fl-search m" style={mi(3)} aria-label="여행방 만들기">
+          <p className="m m-keep" style={mi(2)}>가고 싶은 곳을 올리면 친구들이 투표해요</p>
+          <Link href={START} className="fl-search m m-keep" style={mi(3)} aria-label="여행방 만들기">
             <span className="f"><img src={`${A}i_pen.svg`} alt="" /><span><b>여행 이름</b><small>무슨 여행이에요?</small></span></span>
             <span className="sep" />
             <span className="f"><img src={`${A}i_calendar.svg`} alt="" /><span><b>언제쯤</b><small>대략 언제 갈까요?</small></span></span>
@@ -241,7 +241,7 @@ export default function Landing() {
         <img src={`${A}s3_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
         <div className="fl-head">
           <h2 className="m" style={mi(0)}>단톡방에서 나온 그 말,<br />그대로 여행이 돼요</h2>
-          <div className="fl-head-right m" style={mi(1)}>
+          <div className="fl-head-right m m-keep" style={mi(1)}>
             <p>링크를 단톡방에 붙여 넣으면<br />친구들이 눌러서 바로 응답해요.</p>
             <Link href={START} className="fl-cta">여행방 만들기</Link>
           </div>
@@ -283,9 +283,9 @@ export default function Landing() {
         <img src={`${A}s4_curve.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: -260, top: 300, width: 720, height: 684 }} />
         <img src={`${A}s4_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
         <div className="fl-mock-wrap">
-          <div className="fl-mock m m-left" style={mi(0)} aria-hidden>
+          <div className="fl-mock" aria-hidden>
             <img src={`${A}s4_glow.svg`} alt="" className="glow" />
-            <div className="pc">
+            <div className="pc m m-left" style={mi(0)}>
               <img src={`${A}s4_window_top.svg`} alt="" className="wtop" />
               <div className="side"><i className="logo" /><i className="l" style={{ top: 52, width: 70 }} /><i className="l" style={{ top: 82, width: 60 }} /><i className="sel" /><i className="selbar" />{[142, 172, 202, 232].map((t, k) => <i key={t} className="l" style={{ top: t, width: [70, 60, 50, 70][k] }} />)}</div>
               <div className="mid">
@@ -298,7 +298,7 @@ export default function Landing() {
                 <span className="ok">확정하기</span>
               </div>
             </div>
-            <div className="phone">
+            <div className="phone m m-right" style={mi(1)}>
               <div className="scr">
                 {[0, 1, 2, 3, 4].map((k) => <i key={k} className={`step ${k === 0 ? "on" : ""}`} style={{ left: 14 + 31 * k }} />)}
                 <h4>언제 갈 수<br />있어요?</h4>
@@ -306,15 +306,15 @@ export default function Landing() {
                 <span className="next">다음</span>
               </div>
             </div>
-            <div className="fl-pill brand fl-float" style={{ left: 320, top: 4 }}><img src={`${A}i_people16.svg`} alt="" />응답 4/5명</div>
-            <div className="fl-pill white fl-float fl-float-b" style={{ left: 300, top: 430 }}><img src={`${A}i_check16_blue.svg`} alt="" />클릭만으로 응답</div>
+            <div className="fl-pill brand fl-float m m-pop" style={{ ...mi(3), left: 320, top: 4 }}><img src={`${A}i_people16.svg`} alt="" />응답 4/5명</div>
+            <div className="fl-pill white fl-float fl-float-b m m-pop" style={{ ...mi(4), left: 300, top: 430 }}><img src={`${A}i_check16_blue.svg`} alt="" />클릭만으로 응답</div>
           </div>
         </div>
         <div className="fl-s4-text">
-          <span className="eyebrow m" style={mi(1)}>쉬운 참여</span>
+          <span className="eyebrow m m-keep" style={mi(1)}>쉬운 참여</span>
           <h2 className="m" style={mi(2)}>방장은 PC로,<br />친구들은<br />휴대폰으로</h2>
-          <p className="m" style={mi(3)}>방장은 넓은 화면에서 응답 현황과 모두 되는 날을 한눈에 보고 확정해요. 친구들은 휴대폰으로 링크를 눌러 몇 번만 고르면 응답이 끝나요.</p>
-          <Link href={START} className="fl-cta m" style={mi(4)}>시작하기</Link>
+          <p className="m m-keep" style={mi(3)}>방장은 넓은 화면에서 응답 현황과 모두 되는 날을 한눈에 보고 확정해요. 친구들은 휴대폰으로 링크를 눌러 몇 번만 고르면 응답이 끝나요.</p>
+          <Link href={START} className="fl-cta m m-keep" style={mi(4)}>시작하기</Link>
         </div>
       </div>
     </Motion>
