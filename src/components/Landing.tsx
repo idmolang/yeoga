@@ -199,26 +199,28 @@ export default function Landing() {
       <img src={`${A}band_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: "50%", marginLeft: -640, top: 0, width: 1280, height: 760 }} />
       <div className="fl-band-canvas">
         <div className="fl-band-line">
-          <p><span>설치 없이</span><span className="on" aria-hidden style={T(0.4)}>설치 없이</span></p><img src={`${A}band_dot.svg`} alt="" aria-hidden />
-          <p><span>로그인 한 번</span><span className="on" aria-hidden style={T(1.9)}>로그인 한 번</span></p><img src={`${A}band_dot.svg`} alt="" aria-hidden />
-          <p className="blue"><span>클릭 몇 번이면 응답 끝</span><span className="on" aria-hidden style={T(3.4)}>클릭 몇 번이면 응답 끝</span></p>
-        </div>
-        {/* 폰 3대는 이미지가 아니라 코드로 그린 장식 */}
+          <div className="fl-band-col"><p><span>설치 없이</span><span className="on" aria-hidden style={T(0.4)}>설치 없이</span></p>
         <div className="fl-ph ph-a" aria-hidden><div className="ph-in" style={T(0.4)}>
           <span className="ck"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M7 19l8 8L29 9" stroke="#2269f2" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
           <i className="gl" /><i className="gl s" /><span className="btn" />
         </div></div>
+          </div><img src={`${A}band_dot.svg`} alt="" aria-hidden />
+          <div className="fl-band-col"><p><span>로그인 한 번</span><span className="on" aria-hidden style={T(1.9)}>로그인 한 번</span></p>
         <div className="fl-ph ph-b" aria-hidden><div className="ph-in" style={T(1.9)}>
           <span className="notch" />
           <span className="av"><svg width="34" height="34" viewBox="0 0 34 34" fill="#2269f2"><circle cx="17" cy="12" r="6.5" /><path d="M4 30c1-7 6.5-10.5 13-10.5S29 23 30 30z" /></svg></span>
           <b>로그인</b><span className="btn">간편 로그인</span>
         </div></div>
+          </div><img src={`${A}band_dot.svg`} alt="" aria-hidden />
+          <div className="fl-band-col"><p className="blue"><span>클릭 몇 번이면 응답 끝</span><span className="on" aria-hidden style={T(3.4)}>클릭 몇 번이면 응답 끝</span></p>
         <div className="fl-ph ph-c" aria-hidden><div className="ph-in" style={T(3.4)}>
           <span className="opt"><i /><u /></span><span className="opt sel"><i /><u /></span><span className="opt"><i /><u /></span>
           <span className="btn">응답 완료<span className="ripple" />
             <span className="spark">{[-50, -15, 20].map((r) => <i key={r} style={{ "--r": `${r}deg` } as CSSProperties} />)}</span>
           </span>
         </div></div>
+          </div>
+        </div>
       </div>
     </Motion>
 
