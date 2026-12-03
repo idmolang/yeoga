@@ -53,3 +53,14 @@ export const formatRange = (start: string, end: string) => {
   };
   return start === end ? short(start) : `${short(start)} ~ ${short(end)}`;
 };
+
+/** "12월 7일(월)" — 요일 앞 공백 없음 (Figma 표기) */
+export const formatKDateTight = (iso: string) => formatKDate(iso).replace(" (", "(");
+
+/** "12월 19일(토) ~ 21일(월)" — 같은 달이면 뒤쪽 달 생략 */
+export const formatKRangeTight = (start: string, end: string) => {
+  if (start === end) return formatKDateTight(start);
+  const [, m1] = start.split("-").map(Number);
+  const [, m2, d2] = end.split("-").map(Number);
+  return `${formatKDateTight(start)} ~ ${m1 === m2 ? `${d2}일(${weekdayLabel(end)})` : formatKDateTight(end)}`;
+};

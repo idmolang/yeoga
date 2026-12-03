@@ -31,3 +31,19 @@ export function ddayText(trip: Pick<TripRow, "status" | "start_date" | "response
   const n = diffDays(todayISO(), trip.response_deadline);
   return n > 0 ? `응답 마감 D-${n}` : n === 0 ? "오늘 응답 마감" : "응답 마감됨";
 }
+
+/** 메뉴바 여행 목록용 짧은 D-day: "D-15" / "D-day" / "다녀옴" / "날짜 미정" */
+export function ddayShort(trip: Pick<TripRow, "status" | "start_date">) {
+  if (trip.status === "confirmed" && trip.start_date) {
+    const n = diffDays(todayISO(), trip.start_date);
+    return n > 0 ? `D-${n}` : n === 0 ? "D-day" : "다녀옴";
+  }
+  return "날짜 미정";
+}
+
+/** 메뉴바·메인 목록용 단계: 응답이 마감된 확정 전 여행은 "조율"로 본다 */
+export function listStage(trip: Pick<TripRow, "status" | "response_deadline">, responseCount: number): Stage {
+  if (trip.status === "confirmed") return "prepare";
+  if (!responsesOpen(trip)) return "coordinate";
+  return stageOf(trip, responseCount);
+}
