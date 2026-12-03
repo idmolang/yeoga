@@ -256,7 +256,7 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
           <span className="fl-turn seq-flash" style={T(6.95)} aria-hidden><img src={`${A}i_arrow26.svg`} alt="" /></span>
           <div className="fl-pack m m-right" style={mi(1)} aria-hidden>
             <div className="sum">
-              <div className="sum-head"><b>여가가 정리했어요</b><span>예시</span></div>
+              <div className="sum-head"><b>여가가 정리했어요</b></div>
               <div className="sum-row" style={T(7.5)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><span className="ic seq-fill"><img src={`${A}i_people22.svg`} alt="" /></span><div className="seq-fill"><small>참여</small><b>4명</b></div></div>
               <div className="sum-row" style={T(8.2)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><span className="ic seq-fill"><img src={`${A}i_calendar.svg`} alt="" /></span><div className="seq-fill"><small>모두 되는 날</small><b>12월 5~6일</b></div></div>
               <div className="sum-row" style={T(8.9)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><img src={`${A}photo_busan_sm.png`} alt="" className="ph seq-fill" width={44} height={44} /><div className="seq-fill"><small>여행지 1위</small><b>부산</b></div></div>
