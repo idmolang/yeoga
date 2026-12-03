@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 // 첫 화면(로그인 전): Figma "여가 / 랜딩 v3 · 1280" 디자인. 글꼴은 이 화면에서만 Noto Sans KR(.fl-landing), 앱 나머지는 기존 글꼴.
-// 섹션 0 첫 화면 → 1 여가가 하는 일 → 1-1 사실 띠 → 2 어디로 갈까 → 3 단톡방 → 4 PC·휴대폰 → 5 사용자 이야기 → 6 마지막 → 푸터
+// 섹션 0 첫 화면 → 1 여가가 하는 일 → 2 어디로 갈까 → 3 단톡방 → 4 PC·휴대폰 → 5 사용자 이야기 → 6 마지막 → 푸터
 // 스크롤 등장 애니메이션은 LandingMotion 의 Motion(.m 요소를 --i 순서로 등장)과 Parallax(배경 장식)가 맡는다.
 // 시퀀스 연출(핀 등장, 채팅 순서 도착, 흐르는 카드 띠, 떠다니는 카드)은 시간표를 CSS 변수(--k, --t)로 넘기고 globals.css 의 keyframes 가 재생한다.
 import Link from "next/link";
@@ -190,36 +190,6 @@ export default function Landing() {
               <div className="fl-pill green" style={{ left: 196, top: 4 }}>2/3 끝냈어요</div>
             </div>
           </article>
-        </div>
-      </div>
-    </Motion>
-
-    {/* ───── 섹션 1-1 · 사실 띠 ───── */}
-    <Motion as="section" className="fl-band">
-      <img src={`${A}band_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: "50%", marginLeft: -640, top: 0, width: 1280, height: 760 }} />
-      <div className="fl-band-canvas">
-        <div className="fl-band-line">
-          <div className="fl-band-col"><p><span>설치 없이</span><span className="on" aria-hidden style={T(0.4)}>설치 없이</span></p>
-        <div className="fl-ph ph-a" aria-hidden><div className="ph-in" style={T(0.4)}>
-          <span className="ck"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M7 19l8 8L29 9" stroke="#2269f2" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-          <i className="gl" /><i className="gl s" /><span className="btn" />
-        </div></div>
-          </div><img src={`${A}band_dot.svg`} alt="" aria-hidden />
-          <div className="fl-band-col"><p><span>로그인 한 번</span><span className="on" aria-hidden style={T(1.9)}>로그인 한 번</span></p>
-        <div className="fl-ph ph-b" aria-hidden><div className="ph-in" style={T(1.9)}>
-          <span className="notch" />
-          <span className="av"><svg width="34" height="34" viewBox="0 0 34 34" fill="#2269f2"><circle cx="17" cy="12" r="6.5" /><path d="M4 30c1-7 6.5-10.5 13-10.5S29 23 30 30z" /></svg></span>
-          <b>로그인</b><span className="btn">간편 로그인</span>
-        </div></div>
-          </div><img src={`${A}band_dot.svg`} alt="" aria-hidden />
-          <div className="fl-band-col"><p className="blue"><span>클릭 몇 번이면 응답 끝</span><span className="on" aria-hidden style={T(3.4)}>클릭 몇 번이면 응답 끝</span></p>
-        <div className="fl-ph ph-c" aria-hidden><div className="ph-in" style={T(3.4)}>
-          <span className="opt"><i /><u /></span><span className="opt sel"><i /><u /></span><span className="opt"><i /><u /></span>
-          <span className="btn">응답 완료<span className="ripple" />
-            <span className="spark">{[-50, -15, 20].map((r) => <i key={r} style={{ "--r": `${r}deg` } as CSSProperties} />)}</span>
-          </span>
-        </div></div>
-          </div>
         </div>
       </div>
     </Motion>

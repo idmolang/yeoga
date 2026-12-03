@@ -24,7 +24,7 @@ export function Motion({ as = "div", className = "", children, ...rest }: {
   const content = <Tag data-m="in" className={className} {...rest}>{children}</Tag>;
   const names = className.split(" ");
   // 사용자 이야기(fl-s5)부터 아래는 일반 스크롤: 고정·스냅·스크롤 연동 없이 계속 움직이는 효과만 쓴다
-  return as === "section" && (names.includes("fl-sec") || names.includes("fl-band")) && !names.includes("fl-s5") && !names.includes("fl-s6")
+  return as === "section" && names.includes("fl-sec") && !names.includes("fl-s5") && !names.includes("fl-s6")
     ? <div className="fl-scroll-stage">{content}</div>
     : content;
 }
@@ -32,7 +32,6 @@ export function Motion({ as = "div", className = "", children, ...rest }: {
 // 섹션별 시간표: stag = 등장 요소 사이 간격(ms), pps = 시간표 1초당 스크롤 px (작을수록 빨리 넘어감)
 const SCENES: Record<string, { stag: number; pps: number }> = {
   "fl-s1": { stag: 450, pps: 400 },
-  "fl-band": { stag: 350, pps: 100 },
   "fl-s2": { stag: 300, pps: 330 },
   "fl-s3": { stag: 300, pps: 150 },
   "fl-s4": { stag: 450, pps: 400 },
