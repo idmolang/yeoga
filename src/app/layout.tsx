@@ -23,6 +23,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Pretendard 동적 서브셋(jsdelivr). display: swap이라 불러오기 전·실패 시 시스템 글꼴로 보인다 */}
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" />
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"

@@ -205,3 +205,43 @@ select {
     transition: none !important;
   }
 }
+
+/*
+ * 방 화면 PC 레이아웃(.desk): Figma "여가 · 랜딩 / 방장 화면" 토큰.
+ * 1024px 이상에서만 쓰며 라이트 모드 고정. 안쪽의 기존 컴포넌트도 같은 색을 쓰도록 공용 토큰을 덮어쓴다.
+ */
+.desk {
+  color-scheme: light;
+  --f-bg: #f5f7fd;
+  --f-card: #ffffff;
+  --f-line: #e3e8f2;
+  --f-text: #101a31;
+  --f-sub: #53627e;
+  --f-mute: #98a3b8;
+  --f-brand: #2269f2;
+  --f-brand-50: #edf3ff;
+  --f-brand-100: #dce7ff;
+  --f-gray: #f0f3f9;
+  --f-navy: #101a31;
+  --f-panel-card: #1c2843;
+  --f-panel-line: #2c3a5a;
+  --f-panel-sub: #a7b3cc;
+  --f-ok-50: #e6f4ee;
+  --f-ok: #258563;
+  --f-err: #d93d42;
+
+  --background: var(--f-bg);
+  --foreground: var(--f-text);
+  --surface: var(--f-card);
+  --surface-sunken: var(--f-gray);
+  --line: var(--f-line);
+  --text-secondary: var(--f-sub);
+  --text-tertiary: #6f7b93;
+  --brand-50: var(--f-brand-50);
+  --brand-500: var(--f-brand);
+  --brand-600: var(--f-brand);
+  --brand-700: #1a55c8;
+  --brand-text: var(--f-brand);
+  font-family: "Noto Sans KR", var(--font-sans), sans-serif;
+  letter-spacing: -0.005em;
+}

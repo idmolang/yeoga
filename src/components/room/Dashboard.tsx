@@ -34,7 +34,8 @@ function Bar({ label, value, max, highlight, extra }: { label: string; value: nu
   );
 }
 
-export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm: () => void }) {
+/** desk: PC 레이아웃에서는 응답 현황·날짜·예산·득표를 DeskDashboard 가 그리고, 여기서는 스타일·여행지 추천만 보여 준다 */
+export default function Dashboard({ c, onConfirm, desk }: { c: Coordination; onConfirm: () => void; desk?: boolean }) {
   const { data, isHost, supabase, run, nameOf } = useRoomContext();
   const { trip } = data;
   const open = responsesOpen(trip);
@@ -53,7 +54,7 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
   return (
     <div className="space-y-6">
       {/* 응답 현황 + 방장 버튼 */}
-      <Reveal as="section" className={card} aria-labelledby="status-title">
+      {!desk && <Reveal as="section" className={card} aria-labelledby="status-title">
         <div className="flex items-baseline justify-between gap-2">
           <h2 id="status-title" className={h2}>응답 현황</h2>
           <span className="text-lg font-bold text-brand-text">
@@ -86,14 +87,14 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
             )}
           </div>
         )}
-      </Reveal>
+      </Reveal>}
 
       {c.responseCount === 0 ? (
-        <p className={subtleBox}>아직 응답이 없어요. 친구를 초대하고 응답을 기다려 주세요.</p>
+        desk ? null : <p className={subtleBox}>아직 응답이 없어요. 친구를 초대하고 응답을 기다려 주세요.</p>
       ) : (
         <>
           {/* 날짜 */}
-          <Reveal as="section" className={card} aria-labelledby="dates-title">
+          {!desk && <Reveal as="section" className={card} aria-labelledby="dates-title">
             <h2 id="dates-title" className={h2}>날짜</h2>
             {c.periods.length > 0 ? (
               <div className="space-y-2">
@@ -124,10 +125,10 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
               total={c.responseCount}
             />
             <p className={muted}>색이 진할수록 가능한 사람이 많아요. 테두리는 전원 가능한 날이에요.</p>
-          </Reveal>
+          </Reveal>}
 
           {/* 예산 */}
-          <Reveal as="section" className={card} aria-labelledby="budget-title">
+          {!desk && <Reveal as="section" className={card} aria-labelledby="budget-title">
             <h2 id="budget-title" className={h2}>1인 예산</h2>
             <dl className="grid grid-cols-3 gap-2 text-center">
               {[["최소", c.budget.min], ["중간값", c.budget.median], ["최대", c.budget.max]].map(([label, value]) => (
@@ -147,7 +148,7 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
                 <Bar key={from} label={`${(from / 10000).toLocaleString("ko-KR")}만 원대`} value={count} max={c.responseCount} />
               ))}
             </div>
-          </Reveal>
+          </Reveal>}
 
           {/* 스타일·출발 시간대 */}
           <Reveal as="section" className={card} aria-labelledby="style-title">
@@ -171,10 +172,10 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
       )}
 
       {/* 여행지 */}
-      {!trip.destination_fixed && (
+      {!trip.destination_fixed && (desk ? recs.length > 0 : true) && (
         <Reveal as="section" className={card} aria-labelledby="place-title">
-          <h2 id="place-title" className={h2}>여행지 투표</h2>
-          {c.destinations.length === 0 ? (
+          <h2 id="place-title" className={h2}>{desk ? "여행지 추천" : "여행지 투표"}</h2>
+          {desk ? null : c.destinations.length === 0 ? (
             <p className={muted}>아직 후보가 없어요. 응답할 때 여행지를 제안할 수 있어요.</p>
           ) : (
             <div className="space-y-3">
