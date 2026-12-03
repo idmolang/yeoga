@@ -6,6 +6,7 @@
 import { useState, type FormEvent } from "react";
 import AddPanel from "@/components/AddPanel";
 import FieldError from "@/components/FieldError";
+import { AddButton, CheckBox, openAdd, PageTitle, TrashButton, tableHead, tableRow } from "@/components/room/desk/ui";
 import { useRoomContext } from "@/components/room/RoomContext";
 import { card, choice, deleteButton, fieldLabel, h3, input, muted, primaryButton } from "@/components/styles";
 import { deleteRow, insertRow, updateRow } from "@/lib/db";
@@ -17,7 +18,7 @@ import { PACKING_GROUPS } from "@/types/trip";
 /** "보조 배터리" 와 "보조배터리" 처럼 공백·대소문자만 다른 이름도 같은 것으로 본다 */
 const normalize = (name: string) => name.replace(/\s+/g, "").toLowerCase();
 
-export default function PackingTab() {
+export default function PackingTab({ desk }: { desk?: boolean }) {
   const { data, supabase, run, me, going } = useRoomContext();
   const { trip, packing } = data;
   const v = useValidation("packing");
@@ -53,9 +54,8 @@ export default function PackingTab() {
       return { name: m.display_name, done: items.filter((p) => p.packed).length, total: items.length };
     });
 
-  return (
-    <section className="space-y-6">
-      <AddPanel title="준비물 추가하기">
+  const addPanel = (
+      <AddPanel id="add-packing" title="준비물 추가하기">
       <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-label="준비물 추가">
         <fieldset>
           <legend className={`mb-2 ${fieldLabel}`}>공용/개인</legend>
@@ -95,6 +95,31 @@ export default function PackingTab() {
         <button type="submit" className={`w-full ${primaryButton}`}>준비물 추가</button>
       </form>
       </AddPanel>
+  );
+
+  if (desk) {
+    return (
+      <section className="space-y-6">
+        <PageTitle title="준비물" sub="같이 챙길 것과 각자 챙길 것을 나눠서 적어 두세요" action={<AddButton label="준비물 추가" onClick={() => openAdd("add-packing")} />} />
+        <DeskPackingCard title="같이 챙길 것" items={sharedItems} run={run} supabase={supabase} />
+        <DeskPackingCard title="각자 챙길 것" items={myItems} run={run} supabase={supabase} />
+        {others.length > 0 && (
+          <ul className="flex flex-wrap gap-2 text-sm">
+            {others.map((o) => (
+              <li key={o.name} className="rounded-full bg-(--f-gray) px-3 py-1 text-(--f-sub)">
+                {o.name} {o.done}/{o.total}
+              </li>
+            ))}
+          </ul>
+        )}
+        {addPanel}
+      </section>
+    );
+  }
+
+  return (
+    <section className="space-y-6">
+      {addPanel}
 
       <PackingList title="공용 준비물" hint="한 명만 챙기면 돼요. 누가 챙겼는지 체크해 주세요." items={sharedItems} run={run} supabase={supabase} />
       <PackingList title="내 준비물" hint="나만 보는 체크리스트예요." items={myItems} run={run} supabase={supabase} />
@@ -156,6 +181,39 @@ function PackingList({
           </ul>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** PC 화면: 챙김 / 준비물 표 카드 (Figma 준비물) */
+function DeskPackingCard({ title, items, run, supabase }: { title: string; items: PackingRow[]; run: ReturnType<typeof useRoomContext>["run"]; supabase: ReturnType<typeof useRoomContext>["supabase"] }) {
+  return (
+    <div className="rounded-2xl border border-(--f-line) bg-(--f-card) px-6 py-2">
+      <h3 className="flex h-11 items-center text-base font-bold">{title}</h3>
+      {items.length === 0 ? (
+        <p className="border-t border-(--f-line) py-4 text-sm text-(--f-mute)">아직 없어요.</p>
+      ) : (
+        <>
+          <div className={tableHead}>
+            <span className="w-12">챙김</span>
+            <span className="min-w-0 flex-1">준비물</span>
+            <span className="w-8" />
+          </div>
+          {groupPacking(items).flatMap(([group, list]) =>
+            list.map((item) => (
+              <div key={item.id} className={tableRow}>
+                <span className="w-12">
+                  <CheckBox checked={item.packed} label={`${item.name} 챙김`} onChange={() => run(() => updateRow(supabase, "packing_items", item.id, { packed: !item.packed }))} />
+                </span>
+                <p className={`min-w-0 flex-1 ${item.packed ? "text-(--f-mute)" : "text-(--f-text)"}`}>
+                  {item.name} <span className="ml-1 text-xs text-(--f-mute)">{group}</span>
+                </p>
+                <TrashButton label={`${item.name} 삭제`} onClick={() => run(() => deleteRow(supabase, "packing_items", item.id))} />
+              </div>
+            )),
+          )}
+        </>
+      )}
     </div>
   );
 }

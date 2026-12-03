@@ -8,9 +8,10 @@ import { useState, type FormEvent } from "react";
 import FieldError from "@/components/FieldError";
 import AddPanel from "@/components/AddPanel";
 import ScheduleTimeEditor from "@/components/prep/ScheduleTimeEditor";
+import { AddButton, PageTitle, tableCard, tableHead, tableRow, tight } from "@/components/room/desk/ui";
 import { useRoomContext } from "@/components/room/RoomContext";
 import { badge, badgeTone, card, deleteButton, fieldLabel, input, muted, primaryButton, secondaryButton, dangerButton } from "@/components/styles";
-import { dateRange, formatKDate } from "@/lib/date";
+import { dateRange, formatKDate, weekdayLabel } from "@/lib/date";
 import { deleteRow, deleteWhere, insertRow, updateRow } from "@/lib/db";
 import { BOOKING_DAYS_BEFORE, bookingTodoTitle, deadline } from "@/lib/generate";
 import { slotFromTime, slotHasContent } from "@/lib/schedule";
@@ -24,7 +25,7 @@ type Editing = { kind: "edit"; id: string } | { kind: "new"; date: string } | nu
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
-export default function ScheduleTab() {
+export default function ScheduleTab({ desk }: { desk?: boolean }) {
   const { data, supabase, run, me } = useRoomContext();
   const { trip, slots, likes, comments, todos } = data;
   const [editing, setEditing] = useState<Editing>(null);
@@ -74,9 +75,103 @@ export default function ScheduleTab() {
         : insertRow(supabase, "slot_likes", { slot_id: s.id, trip_id: trip.id, user_id: me }),
     );
 
+  if (desk) {
+    const start = trip.start_date!;
+    const end = trip.end_date!;
+    const endText = start.slice(0, 7) === end.slice(0, 7) ? `${Number(end.slice(8))}일(${weekdayLabel(end)})` : tight(formatKDate(end));
+    const sub = `${tight(formatKDate(start))}${start === end ? "" : ` ~ ${endText}`}${trip.destination ? ` · ${trip.destination}` : ""}`;
+    const addFirst = () => {
+      setEditing({ kind: "new", date: days[0] });
+      setTimeout(() => {
+        const f = document.querySelector<HTMLElement>('form[aria-label="일정 추가"]');
+        f?.scrollIntoView({ behavior: "smooth", block: "center" });
+        f?.querySelector<HTMLElement>("input:not([type=checkbox])")?.focus({ preventScroll: true });
+      }, 80);
+    };
+    return (
+      <section className="space-y-6">
+        <PageTitle title="일정" sub={sub} action={<AddButton label="일정 추가" onClick={addFirst} />} />
+        {totalCost > 0 && <p className="text-sm text-(--f-sub)">예상 비용 합계 {won(totalCost)}</p>}
+        {notice && (
+          <p role="status" className="rounded-xl bg-(--f-brand-50) px-4 py-3 text-sm text-(--f-brand)">
+            {notice}
+          </p>
+        )}
+        {days.map((date, i) => {
+          const dayItems = items.filter((s) => s.date === date);
+          return (
+            <div key={date} className={`${tableCard} schedule-day`}>
+              <h3 className="flex h-11 items-center text-base font-bold">{i + 1}일차 · {tight(formatKDate(date))}</h3>
+              <div className={tableHead}>
+                <span className="w-24">시간</span>
+                <span className="min-w-0 flex-1">일정</span>
+              </div>
+              {dayItems.length === 0 && <p className="border-t border-(--f-line) py-4 text-sm text-(--f-mute)">아직 일정이 없어요.</p>}
+              {dayItems.map((s) => {
+                const open = editing?.kind === "edit" && editing.id === s.id;
+                const slotLikes = likes.filter((l) => l.slot_id === s.id);
+                const liked = slotLikes.some((l) => l.user_id === me);
+                const slotComments = comments.filter((c) => c.slot_id === s.id);
+                return (
+                  <div key={s.id} className="border-t border-(--f-line)">
+                    <div className="flex items-center gap-3 py-[13px] text-sm">
+                      <span className="w-24 font-medium text-(--f-brand)">{s.time || LABELS.slot[s.slot]}</span>
+                      <button type="button" onClick={() => setEditing(open ? null : { kind: "edit", id: s.id })} aria-expanded={open} className="min-w-0 flex-1 text-left">
+                        {s.place || s.activity ? (
+                          <>
+                            {s.place}
+                            {s.place && s.activity && " · "}
+                            {s.activity}
+                          </>
+                        ) : (
+                          <span className="text-(--f-mute)">비어 있음 (눌러서 채우기)</span>
+                        )}
+                        {s.memo && <span className="block text-xs text-(--f-mute)">{s.memo}</span>}
+                        <span className="mt-0.5 flex flex-wrap gap-1.5 empty:hidden">
+                          {s.needs_booking && <span className={`${badge} ${badgeTone.amber}`}>예약</span>}
+                          {s.cost > 0 && <span className={`${badge} ${badgeTone.gray}`}>{won(s.cost)}</span>}
+                          {slotComments.length > 0 && <span className={`${badge} ${badgeTone.sky}`}>의견 {slotComments.length}</span>}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleLike(s, liked)}
+                        aria-pressed={liked}
+                        aria-label={`좋아요 ${slotLikes.length}개${liked ? ", 내가 누름" : ""}`}
+                        className={`shrink-0 rounded-lg px-2 py-1 text-sm ${liked ? "text-rose-600" : "text-(--f-mute)"} hover:bg-(--f-gray)`}
+                      >
+                        {liked ? "♥" : "♡"} {slotLikes.length}
+                      </button>
+                    </div>
+                    {open && (
+                      <div className="space-y-3 pb-3">
+                        <SlotForm key={s.id} trip={trip} initial={s} onSave={(v) => save(v, s)} onCancel={() => setEditing(null)} onDelete={() => remove(s)} />
+                        <Comments slotId={s.id} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              <div className="border-t border-(--f-line) py-3">
+                {editing?.kind === "new" && editing.date === date ? (
+                  <SlotForm key={`new-${date}`} trip={trip} initial={null} date={date} onSave={(v) => save(v, null)} onCancel={() => setEditing(null)} />
+                ) : (
+                  <button type="button" onClick={() => setEditing({ kind: "new", date })} className="text-sm font-medium text-(--f-brand) hover:underline">
+                    + 일정 추가
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        <AddPanel id="add-times" title="출발 · 귀가 시간 확인"><ScheduleTimeEditor /></AddPanel>
+      </section>
+    );
+  }
+
   return (
     <section className="space-y-6">
-      <AddPanel title="출발 · 귀가 시간 확인"><ScheduleTimeEditor /></AddPanel>
+      <AddPanel id="add-times" title="출발 · 귀가 시간 확인"><ScheduleTimeEditor /></AddPanel>
       {totalCost > 0 && <p className={muted}>예상 비용 합계 {won(totalCost)}</p>}
       {notice && (
         <p role="status" className="rounded-lg bg-brand-50 px-4 py-3 text-sm text-brand-text">

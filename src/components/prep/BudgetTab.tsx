@@ -6,6 +6,8 @@
 import { useState, type FormEvent } from "react";
 import AddPanel from "@/components/AddPanel";
 import FieldError from "@/components/FieldError";
+import { wonKo } from "@/components/room/desk/format";
+import { AddButton, openAdd, PageTitle, TrashButton, tableCard, tableHead, tableRow } from "@/components/room/desk/ui";
 import { useRoomContext } from "@/components/room/RoomContext";
 import { badge, badgeTone, card, choice, deleteButton, fieldLabel, h3, input, muted, primaryButton } from "@/components/styles";
 import { summarizeBudget } from "@/lib/budget";
@@ -19,7 +21,7 @@ type Kind = ExpenseRow["kind"];
 const KIND_LABEL: Record<Kind, string> = { plan: "예산", actual: "실제 지출" };
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
-export default function BudgetTab() {
+export default function BudgetTab({ desk }: { desk?: boolean }) {
   const { data, supabase, run, going, me, nameOf } = useRoomContext();
   const { trip, expenses } = data;
   const v = useValidation("expense");
@@ -61,40 +63,8 @@ export default function BudgetTab() {
     if (ok) setForm({ ...empty(), kind: form.kind });
   };
 
-  return (
-    <section className="space-y-6">
-      <div className="grid grid-cols-2 gap-2">
-        <Stat label="총예산" value={won(summary.plan)} sub={`1인 ${won(summary.planPerPerson)}`} />
-        <Stat label="실제 지출" value={won(summary.actual)} sub={`1인 ${won(summary.actualPerPerson)}`} warn={summary.actual > summary.plan} />
-      </div>
-      <p className={muted}>
-        {summary.actual > summary.plan
-          ? `예산보다 ${won(summary.actual - summary.plan)} 더 썼어요.`
-          : `남은 예산 ${won(summary.plan - summary.actual)} (${going.length}명 기준)`}
-      </p>
-
-      <div className="space-y-3">
-        <h3 className={h3}>카테고리별 예산 대비 지출</h3>
-        {summary.byCategory.map(({ category, plan, actual }) => {
-          const over = actual > plan;
-          const ratio = plan > 0 ? Math.min(actual / plan, 1) : actual > 0 ? 1 : 0;
-          return (
-            <div key={category} className="space-y-1">
-              <div className="flex flex-wrap justify-between gap-x-2 text-sm">
-                <span className="font-medium">{LABELS.budgetCategory[category]}</span>
-                <span className={over ? "text-red-600 dark:text-red-400" : "text-text-tertiary"}>
-                  {won(actual)} / {won(plan)}
-                </span>
-              </div>
-              <div className="h-1.5 rounded-full bg-line" aria-hidden>
-                <div className={`h-full rounded-full ${over ? "bg-red-500" : "bg-brand-500"}`} style={{ width: `${ratio * 100}%` }} />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <AddPanel title="예산 · 지출 기록하기">
+  const addPanel = (
+      <AddPanel id="add-budget" title="예산 · 지출 기록하기">
       <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-label="예산·지출 추가">
         <fieldset>
           <legend className={`mb-2 ${fieldLabel}`}>구분</legend>
@@ -167,6 +137,122 @@ export default function BudgetTab() {
         <button type="submit" className={`w-full ${primaryButton}`}>{KIND_LABEL[form.kind]} 추가</button>
       </form>
       </AddPanel>
+  );
+
+  if (desk) {
+    const sorted = sortExpenses(expenses);
+    const plans = sorted.filter((b) => b.kind === "plan");
+    const actuals = sorted.filter((b) => b.kind === "actual");
+    const per = (n: number) => wonKo(n / Math.max(going.length, 1));
+    const limit = trip.budget_per_person;
+    const sub = `1인 예상 ${wonKo(summary.planPerPerson)}${limit ? ` · 정한 1인 예산 ${wonKo(limit)} ${summary.planPerPerson <= limit ? "안이에요" : "을 넘었어요"}` : ""}`;
+    return (
+      <section className="space-y-6">
+        <PageTitle title="예산" sub={sub} action={<AddButton label="항목 추가" onClick={() => openAdd("add-budget")} />} />
+        <div className={tableCard}>
+          <div className={tableHead}>
+            <span className="min-w-0 flex-1">항목</span>
+            <span className="w-[140px] text-right">총액</span>
+            <span className="w-[140px] text-right">1인</span>
+            <span className="w-8" />
+          </div>
+          {plans.length === 0 && <p className="border-t border-(--f-line) py-4 text-sm text-(--f-mute)">예산 항목이 없어요.</p>}
+          {plans.map((b) => (
+            <div key={b.id} className={tableRow}>
+              <p className="min-w-0 flex-1"><span className="text-(--f-mute)">{LABELS.budgetCategory[b.category]} · </span>{b.title}</p>
+              <span className="w-[140px] text-right">{wonKo(b.amount)}</span>
+              <span className="w-[140px] text-right">{per(b.amount)}</span>
+              <TrashButton label={`${b.title} 예산 삭제`} onClick={() => run(() => deleteRow(supabase, "expenses", b.id))} />
+            </div>
+          ))}
+          <div className="flex items-start gap-3 border-t border-(--f-line) py-3.5 text-sm font-medium">
+            <p className="min-w-0 flex-1">합계</p>
+            <p className="w-[140px] text-right text-(--f-brand)">{wonKo(summary.plan)}</p>
+            <p className="w-[140px] text-right text-(--f-brand)">{wonKo(summary.planPerPerson)}</p>
+            <span className="w-8" />
+          </div>
+        </div>
+
+        {actuals.length > 0 && (
+          <div className={tableCard}>
+            <h3 className="flex h-11 items-center text-base font-bold">실제 지출</h3>
+            <div className={tableHead}>
+              <span className="min-w-0 flex-1">항목</span>
+              <span className="w-[140px]">결제한 사람</span>
+              <span className="w-[140px] text-right">총액</span>
+              <span className="w-8" />
+            </div>
+            {actuals.map((b) => (
+              <div key={b.id} className={tableRow}>
+                <p className="min-w-0 flex-1">
+                  <span className="text-(--f-mute)">{LABELS.budgetCategory[b.category]} · </span>{b.title}
+                  <span className="block text-xs text-(--f-mute)">{b.shared_with.length === going.length ? "전원" : b.shared_with.map(nameOf).join(", ")} 함께</span>
+                </p>
+                <span className="w-[140px] text-(--f-sub)">{nameOf(b.paid_by)}</span>
+                <span className="w-[140px] text-right">{wonKo(b.amount)}</span>
+                <TrashButton label={`${b.title} 지출 삭제`} onClick={() => run(() => deleteRow(supabase, "expenses", b.id))} />
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className={`${tableCard} space-y-3 !py-4`}>
+          <h3 className="text-base font-bold">카테고리별 예산 대비 지출</h3>
+          {summary.byCategory.map(({ category, plan, actual }) => {
+            const over = actual > plan;
+            const ratio = plan > 0 ? Math.min(actual / plan, 1) : actual > 0 ? 1 : 0;
+            return (
+              <div key={category} className="space-y-1">
+                <div className="flex justify-between gap-2 text-sm">
+                  <span>{LABELS.budgetCategory[category]}</span>
+                  <span className={over ? "text-(--f-err)" : "text-(--f-sub)"}>{won(actual)} / {won(plan)}</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-(--f-gray)" aria-hidden>
+                  <div className={`h-full rounded-full ${over ? "bg-(--f-err)" : "bg-(--f-brand)"}`} style={{ width: `${ratio * 100}%` }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {addPanel}
+      </section>
+    );
+  }
+
+  return (
+    <section className="space-y-6">
+      <div className="grid grid-cols-2 gap-2">
+        <Stat label="총예산" value={won(summary.plan)} sub={`1인 ${won(summary.planPerPerson)}`} />
+        <Stat label="실제 지출" value={won(summary.actual)} sub={`1인 ${won(summary.actualPerPerson)}`} warn={summary.actual > summary.plan} />
+      </div>
+      <p className={muted}>
+        {summary.actual > summary.plan
+          ? `예산보다 ${won(summary.actual - summary.plan)} 더 썼어요.`
+          : `남은 예산 ${won(summary.plan - summary.actual)} (${going.length}명 기준)`}
+      </p>
+
+      <div className="space-y-3">
+        <h3 className={h3}>카테고리별 예산 대비 지출</h3>
+        {summary.byCategory.map(({ category, plan, actual }) => {
+          const over = actual > plan;
+          const ratio = plan > 0 ? Math.min(actual / plan, 1) : actual > 0 ? 1 : 0;
+          return (
+            <div key={category} className="space-y-1">
+              <div className="flex flex-wrap justify-between gap-x-2 text-sm">
+                <span className="font-medium">{LABELS.budgetCategory[category]}</span>
+                <span className={over ? "text-red-600 dark:text-red-400" : "text-text-tertiary"}>
+                  {won(actual)} / {won(plan)}
+                </span>
+              </div>
+              <div className="h-1.5 rounded-full bg-line" aria-hidden>
+                <div className={`h-full rounded-full ${over ? "bg-red-500" : "bg-brand-500"}`} style={{ width: `${ratio * 100}%` }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {addPanel}
 
       <div className="space-y-2">
         <h3 className={h3}>전체 항목</h3>

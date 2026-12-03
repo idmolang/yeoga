@@ -16,13 +16,12 @@ import DeskDashboard from "@/components/room/desk/DeskDashboard";
 import DeskMembers from "@/components/room/desk/DeskMembers";
 import Icon, { type IconName } from "@/components/room/desk/Icons";
 import ManagePanel from "@/components/room/desk/ManagePanel";
-import { PageTitle } from "@/components/room/desk/ui";
+import { openAdd, PageTitle } from "@/components/room/desk/ui";
 import ResponseForm from "@/components/room/ResponseForm";
 import { useRoomContext } from "@/components/room/RoomContext";
 import { coordinate } from "@/lib/coordinate";
 import { diffDays, todayISO } from "@/lib/date";
 import { listMyTrips, type TripListItem } from "@/lib/db";
-import { summarizeBudget } from "@/lib/budget";
 import { STAGES, type Stage } from "@/lib/stage";
 
 export type View = "dashboard" | "members" | "respond" | "confirm" | "todo" | "schedule" | "budget" | "packing" | "settle" | "booking";
@@ -164,9 +163,6 @@ export default function DeskRoom({ stage, actionError, onInvite, inviteSlot }: {
   // 확정 전에는 준비 화면, 확정 후에는 조율 확정 화면을 열 수 없다
   const isPrep = PREP.some((p) => p.id === picked);
   const view: View = isPrep && !confirmed ? "dashboard" : (picked === "confirm" || picked === "respond") && confirmed ? "todo" : picked;
-  const people = going(room.going.length);
-  const b = summarizeBudget(data.expenses, room.going.length);
-  const left = data.todos.filter((t) => !t.done).length;
 
   const showPanel = confirmed || isHost;
 
@@ -195,46 +191,24 @@ export default function DeskRoom({ stage, actionError, onInvite, inviteSlot }: {
                 <ConfirmForm c={c} />
               </>
             )}
-            {view === "todo" && (
-              <>
-                <PageTitle title="할 일" sub={`${data.todos.length}개 중 ${data.todos.length - left}개 끝냈어요`} />
-                <TodoTab />
-              </>
-            )}
-            {view === "schedule" && (
-              <>
-                <PageTitle title="일정" sub={trip.start_date && trip.end_date ? `${trip.start_date} ~ ${trip.end_date}${trip.destination ? ` · ${trip.destination}` : ""}` : undefined} />
-                <ScheduleTab />
-              </>
-            )}
-            {view === "budget" && (
-              <>
-                <PageTitle title="예산" sub={trip.budget_per_person ? `정한 1인 예산 ${Math.round(trip.budget_per_person / 10000).toLocaleString("ko-KR")}만 원` : undefined} />
-                <BudgetTab />
-              </>
-            )}
-            {view === "packing" && (
-              <>
-                <PageTitle title="준비물" sub="같이 챙길 것은 담당을 정해 두세요" />
-                <PackingTab />
-              </>
-            )}
+            {view === "todo" && <TodoTab desk />}
+            {view === "schedule" && <ScheduleTab desk />}
+            {view === "budget" && <BudgetTab desk />}
+            {view === "packing" && <PackingTab desk />}
             {view === "settle" && (
-              <>
-                <PageTitle title="정산" sub={`지금까지 ${Math.round(b.actual / 10000).toLocaleString("ko-KR")}만 원 · ${people}이 나누면 1인 ${Math.round(b.actualPerPerson).toLocaleString("ko-KR")}원`} />
-                <SettleTab />
-              </>
+              <SettleTab
+                desk
+                onAddExpense={() => {
+                  setView("budget");
+                  setTimeout(() => openAdd("add-budget"), 120);
+                }}
+              />
             )}
-            {view === "booking" && (
-              <>
-                <PageTitle title="예약 바로가기" sub="외부 사이트로 이동해요. 예약과 결제는 각 사이트에서 해요." />
-                <BookingLinks />
-              </>
-            )}
+            {view === "booking" && <BookingLinks desk />}
           </div>
           {showPanel && (
             <div className="shrink-0 pb-10 pr-6 pt-7">
-              <ManagePanel c={c} view={view} setView={setView} onInvite={onInvite} />
+              <ManagePanel c={c} view={view} setView={(v) => { setView(v); if (v === "schedule") setTimeout(() => openAdd("add-times"), 120); }} onInvite={onInvite} />
             </div>
           )}
         </div>
@@ -243,4 +217,3 @@ export default function DeskRoom({ stage, actionError, onInvite, inviteSlot }: {
   );
 }
 
-const going = (n: number) => `${n}명`;
