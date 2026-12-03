@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="25.3587" height="25.3587" viewBox="0 0 25.3587 25.3587" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="flight">
+<mask id="mask0_0_29" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="26" height="26">
+<rect id="Bounding box" width="25.3587" height="25.3587" fill="#2269F2"/>
+</mask>
+<g mask="url(#mask0_0_29)">
+<path id="flight_2" d="M7.39633 23.2454V20.6039L10.5662 18.385V14.5812L2.11327 17.9624V14.7926L10.5662 8.87553V4.22644C10.5662 3.64531 10.7731 3.14782 11.1869 2.73398C11.6008 2.32014 12.0982 2.11322 12.6794 2.11322C13.2605 2.11322 13.758 2.32014 14.1718 2.73398C14.5857 3.14782 14.7926 3.64531 14.7926 4.22644V8.87553L23.2455 14.7926V17.9624L14.7926 14.5812V18.385L17.9624 20.6039V23.2454L12.6794 21.6605L7.39633 23.2454Z" fill="#2269F2"/>
+</g>
+</g>
+</svg>

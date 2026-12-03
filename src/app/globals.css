@@ -734,3 +734,7 @@ body:has(.fl-landing) .site-header { display: none; }
   font-family: "Noto Sans KR", var(--font-sans), sans-serif;
   letter-spacing: -0.005em;
 }
+
+/* 로그인 화면(Figma v2)은 위쪽 공용 헤더 없이 화면 전체를 쓴다 */
+body:has(.login-screen) .site-header { display: none; }
+.app-main:has(.login-screen) { max-width: none; padding: 0; }

@@ -1,19 +1,18 @@
 "use client";
 
-// 소셜 로그인 버튼. 누르면 구글/카카오 로그인 화면으로 갔다가 /auth/callback 으로 돌아온다.
-// 주요 로그인 → 다른 로그인 → 개인정보 안내
+// 소셜 로그인 버튼. 누르면 구글/카카오 로그인 화면으로 갔다가 /auth/callback 으로 돌아온다. (Figma 로그인 버튼: 높이 52)
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Provider = "google" | "kakao";
 
 const PROVIDERS: Record<Provider, { label: string; className: string }> = {
-  google: { label: "구글로 계속하기", className: "bg-surface-sunken text-foreground hover:bg-line active:bg-line" },
-  kakao: { label: "카카오로 시작하기", className: "bg-[#FEE500] text-[#191919] hover:brightness-95 active:brightness-90" },
+  kakao: { label: "카카오로 시작하기", className: "bg-[#fee500] text-black/85 hover:brightness-95 active:brightness-90" },
+  google: { label: "구글로 계속하기", className: "border border-(--f-line) bg-(--f-card) text-(--f-text) hover:bg-(--f-gray)" },
 };
 
-export default function LoginButtons({ next, children }: { next: string; children?: ReactNode }) {
+export default function LoginButtons({ next }: { next: string }) {
   const [pending, setPending] = useState<Provider | null>(null);
   const [error, setError] = useState("");
 
@@ -22,8 +21,8 @@ export default function LoginButtons({ next, children }: { next: string; childre
     setError("");
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
     try {
-    const { error } = await createClient().auth.signInWithOAuth({ provider, options: { redirectTo } });
-    if (error) throw error;
+      const { error } = await createClient().auth.signInWithOAuth({ provider, options: { redirectTo } });
+      if (error) throw error;
     } catch {
       setError("로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
       setPending(null);
@@ -35,22 +34,19 @@ export default function LoginButtons({ next, children }: { next: string; childre
       type="button"
       onClick={() => login(id)}
       disabled={pending !== null}
-      className={`flex h-14 w-full items-center justify-center rounded-xl px-5 text-base font-semibold transition-colors duration-(--dur-fast) ease-(--ease) disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${pending !== null && pending !== id ? "opacity-30" : ""} ${PROVIDERS[id].className}`}
+      className={`flex h-[52px] w-full items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-bold leading-[1.4] transition disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--f-brand) ${pending !== null && pending !== id ? "opacity-30" : ""} ${PROVIDERS[id].className}`}
     >
+      {/* eslint-disable-next-line @next/next/no-img-element -- Figma 에서 내려받은 카카오 심볼 */}
+      {id === "kakao" && <img src="/login/kakao.svg" alt="" width={20} height={20} />}
       {pending === id ? "이동하는 중…" : PROVIDERS[id].label}
     </button>
   );
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-2.5">
       {button("kakao")}
       {button("google")}
-      {children}
-      {error && (
-        <p role="alert" className="text-sm text-(--error)">
-          {error}
-        </p>
-      )}
+      {error && <p role="alert" className="text-sm text-(--f-err)">{error}</p>}
     </div>
   );
 }
