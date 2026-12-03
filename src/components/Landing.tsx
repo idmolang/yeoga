@@ -115,7 +115,6 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
           <h1 className="m" style={mi(1)}>우리, 여행 가자<span className="fl-dot">.</span><br /><em>이제 진짜로<span className="fl-dot">.</span></em></h1>
           <p className="m" style={mi(2)}>링크 하나로 친구들의 날짜, 예산, 여행지를 모아요.<br />의견이 모이면 클릭 한 번으로 여행 계획이 완성돼요.</p>
           <Link href={START} className="fl-cta m" style={mi(3)}>시작하기</Link>
-          <small className="fl-note m" style={mi(4)}><span aria-hidden>✓</span>카카오로 바로 참여</small>
         </div>
         <div className="fl-visual-wrap m m-right" style={mi(2)}>
           <div className="fl-visual" aria-hidden>
@@ -123,7 +122,6 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
               <div className="fl-dash-head">
                 <span className="fl-dash-icon">▦</span>
                 <div><b>우리의 부산 여행</b><small>친구들과 함께 만드는 주말</small></div>
-                <span className="fl-badge">예시</span>
               </div>
               <div className="fl-stats">{[["참여 인원", "4명"], ["날짜 후보", "3개"], ["여행지 후보", "2곳"]].map(([k, v]) => <div key={k}><small>{k}</small><b>{v}</b></div>)}</div>
               <div className="fl-panels">
@@ -319,7 +317,7 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
         <img src={`${A}dots_760.svg`} alt="" className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
       </div>
       <div className="fl-canvas fl-s5-top">
-        <div className="fl-s5-title m" style={mi(0)}><div className="row"><h2>이런 친구들을<br />위해 만들었어요</h2><span className="tag">예시 사용자</span></div><p>예시로 구성한 내용이에요</p></div>
+        <div className="fl-s5-title m" style={mi(0)}><div className="row"><h2>이런 친구들을<br />위해 만들었어요</h2></div></div>
       </div>
       {/* 카드 줄이 오른쪽에서 왼쪽으로 계속 흐른다. 같은 세트를 세 번 이어 붙여(한 세트만큼 이동하면 처음과 똑같아진다) 넓은 화면에서도 끊김 없이 이어지고, 마우스를 올리면 멈춘다 */}
       <div className="fl-marquee m" style={mi(1)} role="region" aria-label="사용자 이야기">
