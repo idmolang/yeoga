@@ -7,6 +7,8 @@ import Icon from "@/components/Icon";
 import { DotLoader } from "@/components/ai/AiBadge";
 import PrepView from "@/components/prep/PrepView";
 import CoordinationView from "@/components/room/CoordinationView";
+import DeskRoom from "@/components/room/desk/DeskRoom";
+import { useDesktop } from "@/components/room/desk/useDesktop";
 import InvitePanel from "@/components/room/InvitePanel";
 import MembersCard from "@/components/room/MembersCard";
 import { RoomContext, type Room } from "@/components/room/RoomContext";
@@ -24,6 +26,7 @@ export default function TripRoom({ tripId, me, created }: { tripId: string; me: 
   const { supabase, data, error, live, refresh } = useRoom(tripId);
   const [actionError, setActionError] = useState("");
   const [showInvite, setShowInvite] = useState(created);
+  const desktop = useDesktop();
 
   const run = useCallback(
     async (action: () => Promise<unknown>) => {
@@ -73,6 +76,19 @@ export default function TripRoom({ tripId, me, created }: { tripId: string; me: 
   const stage = stageOf(trip, responses.length);
   const people = trip.status === "confirmed" ? `${room.going.length}명` : `${room.data.members.length}명 참여`;
   const budget = trip.budget_per_person ? won(trip.budget_per_person) : recommended ? `추천 ${won(recommended)}` : "조율 중";
+
+  if (desktop) {
+    return (
+      <RoomContext.Provider value={room}>
+        <DeskRoom
+          stage={stage}
+          actionError={actionError || error}
+          onInvite={() => setShowInvite(true)}
+          inviteSlot={showInvite && <InvitePanel trip={trip} onClose={() => setShowInvite(false)} />}
+        />
+      </RoomContext.Provider>
+    );
+  }
 
   return (
     <RoomContext.Provider value={room}>

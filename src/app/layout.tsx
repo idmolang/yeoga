@@ -19,6 +19,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html lang="ko" className="h-full antialiased">
+      <head>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" />
+      </head>
       <body className="flex min-h-full flex-col">
         <a href="#main-content" className="skip-link">본문으로 바로가기</a>
         <header className="site-header">

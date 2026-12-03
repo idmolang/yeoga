@@ -40,7 +40,8 @@ function Bar({ label, value, max, highlight, extra }: { label: string; value: nu
   );
 }
 
-export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm: () => void }) {
+/** desk: PC 레이아웃에서는 응답 현황·날짜·예산·득표를 DeskDashboard 가 그리고, 여기서는 스타일·여행지 추천만 보여 준다 */
+export default function Dashboard({ c, onConfirm, desk }: { c: Coordination; onConfirm: () => void; desk?: boolean }) {
   const { data, isHost, supabase, run, nameOf } = useRoomContext();
   const [closeOpen, setCloseOpen] = useState(false);
   const { trip } = data;
@@ -73,6 +74,7 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
       ? recommend({ region: trip.region, startDate: best.start, endDate: best.end, budgetPerPerson: c.budget.recommended, styles: c.planStyles })
       : [];
 
+  if (desk && c.responseCount === 0) return null;
   if (c.responseCount === 0) {
     return (
       <div className="space-y-6">
@@ -95,6 +97,7 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
   return (
     <div className="space-y-8">
       {toast}
+      {!desk && (<>
       <Intro as="header" className="space-y-2">
         <div className="flex items-center gap-2">
           {isHost && <span className="rounded-lg bg-surface-sunken px-2 py-1 text-sm font-semibold text-text-secondary">방장</span>}
@@ -145,6 +148,7 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
             </button>
           ))}
       </Reveal>
+      </>)}
 
       <BottomSheet open={closeOpen} onClose={() => setCloseOpen(false)} title="응답을 마감할까요?">
         <p className={pageDesc}>참여자가 더 이상 응답을 고칠 수 없어요.</p>
@@ -169,6 +173,7 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
         <EmptyState title="아직 응답이 없어요">친구를 초대하고 응답을 기다려 주세요.</EmptyState>
       ) : (
         <>
+          {!desk && (<>
           {/* 날짜 */}
           <Reveal as="section" className={card} aria-labelledby="dates-title">
             <h2 id="dates-title" className={h2}>날짜</h2>
@@ -227,6 +232,7 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
             </div>
           </Reveal>
 
+          </>)}
           {/* 스타일·출발 시간대 */}
           <Reveal as="section" className={card} aria-labelledby="style-title">
             <h2 id="style-title" className={h2}>여행 스타일</h2>
@@ -249,10 +255,10 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
       )}
 
       {/* 여행지 */}
-      {!trip.destination_fixed && (
+      {!trip.destination_fixed && (!desk || recs.length > 0) && (
         <Reveal as="section" className={card} aria-labelledby="place-title">
-          <h2 id="place-title" className={h2}>여행지 투표</h2>
-          {c.destinations.length === 0 ? (
+          <h2 id="place-title" className={h2}>{desk ? "여행지 추천" : "여행지 투표"}</h2>
+          {desk ? null : c.destinations.length === 0 ? (
             <p className={muted}>아직 후보가 없어요. 응답할 때 여행지를 제안할 수 있어요.</p>
           ) : (
             <div className="space-y-3">
@@ -299,7 +305,7 @@ export default function Dashboard({ c, onConfirm }: { c: Coordination; onConfirm
         </Reveal>
       )}
 
-      {isHost && (
+      {isHost && !desk && (
         <BottomCTA note={waiting.length > 0 ? `미응답 ${waiting.length}명이 있어도 확정할 수 있어요` : undefined}>
           <button type="button" onClick={onConfirm} className={`${primaryButtonXl} w-full`}>
             이대로 확정하기
