@@ -4,6 +4,7 @@
 // 페이지는 <ShellPanel> 로 내용을 보낸다. PC 에서는 셸의 오른쪽 자리에, inline 이면 좁은 화면에서 본문 아래에 보인다.
 
 import { createPortal } from "react-dom";
+import FigmaIcon, { type FigmaIconName } from "@/components/room/desk/FigmaIcon";
 import { useShellOptional } from "@/components/shell/ShellContext";
 
 export function PanelFrame({ title, desc, children, className = "" }: { title: string; desc?: string; children?: React.ReactNode; className?: string }) {
@@ -43,5 +44,18 @@ export default function ShellPanel({ children, inline = false }: { children: Rea
       {shell?.panelEl && createPortal(children, shell.panelEl)}
       {inline && <div className="lg:hidden">{children}</div>}
     </>
+  );
+}
+
+/** 아이콘 + 제목 + 설명 (패널 내용 / 모으는 정보·도움말 등) */
+export function PanelInfo({ icon, title, sub }: { icon: FigmaIconName; title: string; sub?: string }) {
+  return (
+    <div className="flex items-start gap-3 rounded-2xl bg-(--f-panel-card) px-4 py-3.5">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-(--f-panel-line) text-white"><FigmaIcon name={icon} size={16} /></span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-sm font-medium leading-[1.6]">{title}</span>
+        {sub && <span className="text-xs leading-normal text-(--f-panel-sub)">{sub}</span>}
+      </span>
+    </div>
   );
 }
