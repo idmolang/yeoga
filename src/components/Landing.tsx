@@ -97,15 +97,13 @@ const CAL_SEL = new Set([18, 19, 20, 21, 26, 27]);
 
 export default function Landing() {
   return <Parallax className="fl-landing">
-    {/* 스크립트가 실행되는 환경에서만 등장 애니메이션의 "숨김" 규칙을 켠다. 실패·차단되면 내용은 처음부터 다 보인다 */}
-    <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js-anim')" }} />
     {/* 랜딩 전용 글꼴. 앱 나머지는 카페24 써라운드라 이 화면에서만 불러온다 */}
     {/* eslint-disable-next-line @next/next/no-page-custom-font */}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" precedence="default" />
     <noscript><style>{`[data-m="hide"] .m{opacity:1!important;transform:none!important}`}</style></noscript>
 
     {/* ───── 섹션 0 · 첫 화면 ───── */}
-    <Motion as="section" className="fl-sec fl-hero-sec" threshold={0.05}>
+    <Motion as="section" className="fl-sec fl-hero-sec">
       <div className="fl-canvas fl-hero">
         <img src={`${A}blob.svg`} alt="" aria-hidden className="fl-blob fl-par" />
         <img src={`${A}ring.svg`} alt="" aria-hidden className="fl-ring fl-par" />
@@ -197,7 +195,7 @@ export default function Landing() {
     </Motion>
 
     {/* ───── 섹션 1-1 · 사실 띠 ───── */}
-    <Motion as="section" className="fl-band" threshold={0.4}>
+    <Motion as="section" className="fl-band">
       <img src={`${A}band_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: "50%", marginLeft: -640, top: 0, width: 1280, height: 200 }} />
       <p className="m" style={mi(0)}>설치 없이</p><img src={`${A}band_dot.svg`} alt="" aria-hidden className="m m-pop" style={mi(1)} />
       <p className="m" style={mi(2)}>로그인 한 번</p><img src={`${A}band_dot.svg`} alt="" aria-hidden className="m m-pop" style={mi(3)} />
@@ -248,7 +246,7 @@ export default function Landing() {
             <Link href={START} className="fl-cta">여행방 만들기</Link>
           </div>
         </div>
-        <Motion className="fl-scene" threshold={0.35}>
+        <Motion className="fl-scene">
           <div className="fl-chat m m-left" style={mi(0)} aria-hidden>
             <div className="top"><b>졸업 여행 모임</b><span>5명</span></div>
             <div className="body">

@@ -676,3 +676,31 @@ body:has(.fl-landing) .site-header { display: none; }
   .fl-marquee-set:not(:first-child), .fl-chipbar-set:not(:first-child), .fl-chip.dup { display: none; }
   .fl-chipbar { overflow-x: auto; width: 100%; } .fl-chipbar-track { width: max-content; margin: 0 auto; }
 }
+
+/* Scroll story: preserve section artwork, pin its viewport and scrub its clock. */
+.fl-scroll-story .fl-scroll-track { position: relative; }
+.fl-scroll-story .fl-scroll-stage { position: sticky; top: 0; overflow: clip; }
+.fl-scroll-story .fl-scroll-stage > .fl-sec { min-height: 100svh; translate: 0 var(--scene-pan, 0px); }
+.fl-scroll-story .m { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fl-scroll-track, .fl-scroll-stage { height: auto !important; }
+  .fl-scroll-story .fl-scroll-stage { position: static; overflow: visible; }
+  .fl-scroll-story .fl-scroll-stage > .fl-sec { translate: none; }
+}
+
+/* The six requested edge cards remain available on narrow screens too. */
+@media (max-width: 1180px) {
+  .fl-s6-in { height: 1080px; min-height: 1080px; padding-block: 300px; }
+  .fl-fc:is(.d, .e, .f) { display: block; }
+  .fl-fc.a { left: 4%; right: auto; top: 24px; bottom: auto; }
+  .fl-fc.b { left: auto; right: 4%; top: 110px; bottom: auto; }
+  .fl-fc.d { left: 4%; right: auto; top: 196px; bottom: auto; }
+  .fl-fc.e { left: auto; right: 4%; top: auto; bottom: 196px; }
+  .fl-fc.f { left: 4%; right: auto; top: auto; bottom: 110px; }
+  .fl-fc.c { left: auto; right: 4%; top: auto; bottom: 24px; }
+  .fl-scene[data-m="in"] .seq-flash { animation-name: fl-flash-vertical; }
+}
+@keyframes fl-flash-vertical {
+  0%, 100% { transform: rotate(90deg) scale(1); }
+  40% { transform: rotate(90deg) scale(1.22); }
+}
