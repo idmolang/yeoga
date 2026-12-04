@@ -1,8 +1,8 @@
 "use client";
 
-// 방 화면 PC 레이아웃(1024px 이상): 가운데 작업 영역 + 오른쪽 관리 패널.
+// 방 화면: 가운데 작업 영역 + 관리 패널(1024px 이상은 오른쪽, 미만은 본문 아래).
 // 왼쪽 메뉴바·경로 헤더는 로그인 후 공통 틀(AppShell)이 그린다.
-// Figma "여가 · 랜딩 / 방장 화면" 기준. 데이터·저장 동작은 모바일 화면과 같은 RoomContext 를 쓴다.
+// Figma "여가 · 랜딩 / 방장 화면" 기준.
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -24,7 +24,6 @@ import { diffDays, todayISO } from "@/lib/date";
 import ShellPanel from "@/components/shell/Panel";
 import SetHeader from "@/components/shell/SetHeader";
 import { useShell } from "@/components/shell/ShellContext";
-import type { Stage } from "@/lib/stage";
 
 export type View = "dashboard" | "members" | "respond" | "confirm" | "todo" | "schedule" | "budget" | "packing" | "settle" | "booking";
 
@@ -52,7 +51,7 @@ function ddayChip(trip: { status: string; start_date: string | null }) {
   return { chip: "출발일 미정", soon: false };
 }
 
-export default function DeskRoom({ actionError, onInvite, inviteSlot }: { stage?: Stage; actionError: string; onInvite: () => void; inviteSlot: React.ReactNode }) {
+export default function DeskRoom({ actionError, onInvite, inviteSlot }: { actionError: string; onInvite: () => void; inviteSlot: React.ReactNode }) {
   const room = useRoomContext();
   const { data, isHost } = room;
   const { trip } = data;
@@ -99,20 +98,19 @@ export default function DeskRoom({ actionError, onInvite, inviteSlot }: { stage?
           <ConfirmForm c={c} />
         </>
       )}
-      {view === "todo" && <TodoTab desk />}
-      {view === "schedule" && <ScheduleTab desk />}
-      {view === "budget" && <BudgetTab desk />}
-      {view === "packing" && <PackingTab desk />}
+      {view === "todo" && <TodoTab />}
+      {view === "schedule" && <ScheduleTab />}
+      {view === "budget" && <BudgetTab />}
+      {view === "packing" && <PackingTab />}
       {view === "settle" && (
         <SettleTab
-          desk
           onAddExpense={() => {
             setView("budget");
             setTimeout(() => openAdd("add-budget"), 120);
           }}
         />
       )}
-      {view === "booking" && <BookingLinks desk />}
+      {view === "booking" && <BookingLinks />}
       {showPanel && (
         <ShellPanel>
           <ManagePanel c={c} view={view} setView={goView} onInvite={onInvite} />

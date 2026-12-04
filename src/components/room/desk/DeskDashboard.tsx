@@ -115,7 +115,7 @@ export default function DeskDashboard({ c, onRespond }: { c: Coordination; onRes
       ) : (
         <>
           <Heatmap c={c} />
-          <div className="flex items-start gap-6">
+          <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
             <section className={`${cardBox} min-w-0 flex-1 space-y-3`} aria-label="예산 구간 분포">
               {cardHead("예산 구간 분포", "1인 · 이름은 안 보여요")}
               <Rows
@@ -141,7 +141,7 @@ export default function DeskDashboard({ c, onRespond }: { c: Coordination; onRes
           </div>
         </>
       )}
-      <Dashboard c={c} desk onConfirm={() => {}} />
+      <Dashboard c={c} />
     </>
   );
 }

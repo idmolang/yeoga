@@ -89,9 +89,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             )}
           </header>
 
-          <div className="flex flex-1 items-start">
-            <main id="main-content" className="min-w-0 flex-1 px-5 pb-10 pt-6 lg:pl-8 lg:pr-6 lg:pt-7">{children}</main>
-            <div ref={setPanelEl} className="hidden shrink-0 pb-10 pr-6 pt-7 lg:[&:not(:empty)]:block" />
+          <div className="flex flex-1 flex-col items-stretch lg:flex-row lg:items-start">
+            <main id="main-content" className="min-w-0 flex-1 px-5 pb-6 pt-6 lg:pb-10 lg:pl-8 lg:pr-6 lg:pt-7">{children}</main>
+            <div ref={setPanelEl} className="shrink-0 px-5 pb-10 empty:hidden lg:px-0 lg:pr-6 lg:pt-7" />
           </div>
         </div>
 

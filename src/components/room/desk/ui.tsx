@@ -1,15 +1,15 @@
 "use client";
 
-// PC 방 화면 공통 조각 (페이지 제목, 카드 상자, 표, 체크 칸, 추가 버튼)
+// 방 화면 공통 조각 (페이지 제목, 카드 상자, 표, 체크 칸, 추가 버튼)
 
 import FigmaIcon from "@/components/room/desk/FigmaIcon";
 
-export const cardBox = "rounded-2xl border border-(--f-line) bg-(--f-card) p-6";
+export const cardBox = "rounded-2xl border border-(--f-line) bg-(--f-card) p-4 lg:p-6";
 
 /** 표를 담는 카드 (Figma 할 일 표 등): 안쪽 좌우 24, 위아래 8 */
-export const tableCard = "rounded-2xl border border-(--f-line) bg-(--f-card) px-6 py-2";
-export const tableHead = "flex items-center gap-3 py-2.5 text-xs font-medium text-(--f-mute)";
-export const tableRow = "flex items-center gap-3 border-t border-(--f-line) py-[13px] text-sm";
+export const tableCard = "rounded-2xl border border-(--f-line) bg-(--f-card) px-4 py-2 lg:px-6";
+export const tableHead = "hidden items-center gap-3 py-2.5 text-xs font-medium text-(--f-mute) lg:flex";
+export const tableRow = "mt-2 flex flex-col items-stretch gap-1.5 rounded-xl border border-(--f-line) bg-(--f-bg) p-3.5 text-sm lg:mt-0 lg:flex-row lg:items-center lg:gap-3 lg:rounded-none lg:border-0 lg:border-t lg:bg-transparent lg:p-0 lg:py-[13px]";
 
 export const cardHead = (title: string, note?: string) => (
   <div className="flex items-center gap-3 leading-normal">
@@ -20,9 +20,9 @@ export const cardHead = (title: string, note?: string) => (
 
 export function PageTitle({ title, sub, action }: { title: string; sub?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex items-end gap-4">
-      <div className="min-w-0 flex-1 space-y-1">
-        <h2 className="text-[28px] font-bold leading-[1.4] tracking-[-0.02em]">{title}</h2>
+    <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+      <div className="min-w-0 flex-1 basis-48 space-y-1">
+        <h2 className="text-[22px] lg:text-[28px] font-bold leading-[1.4] tracking-[-0.02em]">{title}</h2>
         {sub && <p className="text-sm text-(--f-sub)">{sub}</p>}
       </div>
       {action}

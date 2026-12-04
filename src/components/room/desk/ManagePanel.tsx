@@ -78,7 +78,7 @@ export default function ManagePanel({ c, view, setView, onInvite }: { c: Coordin
     const b = summarizeBudget(data.expenses, going.length);
 
     return (
-      <aside className="flex w-[320px] flex-col gap-3 rounded-[20px] bg-(--f-navy) p-6" aria-label="준비 요약">
+      <aside className="flex w-full flex-col gap-3 rounded-[20px] bg-(--f-navy) p-6 lg:w-80" aria-label="준비 요약">
         <div className="flex items-center pb-1 leading-normal">
           <h2 className="flex-1 text-base font-bold text-white">준비 요약</h2>
           {start && <p className="text-xs text-(--f-panel-sub)">{sm}월 {sd}일 출발 확정</p>}
@@ -127,7 +127,7 @@ export default function ManagePanel({ c, view, setView, onInvite }: { c: Coordin
   const topBucket = maxCount > 0 ? counts.find((x) => x.count === maxCount) : undefined;
 
   return (
-    <aside className="flex w-[320px] flex-col gap-3 rounded-[20px] bg-(--f-navy) p-6" aria-label="조율 요약">
+    <aside className="flex w-full flex-col gap-3 rounded-[20px] bg-(--f-navy) p-6 lg:w-80" aria-label="조율 요약">
       <div className="flex items-center pb-1 leading-normal">
         <h2 className="flex-1 text-base font-bold text-white">조율 요약</h2>
         <p className="text-xs text-(--f-panel-sub)">{open ? "확정 전" : "확정 전 · 마감됨"}</p>
