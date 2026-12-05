@@ -2,10 +2,15 @@
 
 // PC 조율 현황 (Figma 방장 / 조율 현황): 날짜 달력 히트맵 + 예산 구간 분포 + 여행지 투표 결과
 
-import Dashboard from "@/components/room/Dashboard";
 import { cardBox, cardHead, PageTitle } from "@/components/room/desk/ui";
 import { bucketCounts } from "@/components/room/desk/format";
+import { DEPART_LABEL } from "@/components/room/ResponseForm";
 import { useRoomContext } from "@/components/room/RoomContext";
+import { btnSecondary } from "@/components/shell/ui";
+import { addOption } from "@/lib/db";
+import { formatEstimate, recommend } from "@/lib/recommend";
+import { responsesOpen } from "@/lib/stage";
+import { LABELS } from "@/types/trip";
 import type { Coordination } from "@/lib/coordinate";
 import { weekday } from "@/lib/date";
 import { dayColor, useHolidays } from "@/lib/useHolidays";
@@ -100,6 +105,70 @@ function Rows({ rows, labelW, highlightTop }: { rows: { label: string; count: nu
   );
 }
 
+/** 조율 현황 아래쪽: 여행 스타일·출발 시간대 + 여행지 추천 (예산 구간 분포 카드와 같은 모양) */
+function StylesAndPicks({ c }: { c: Coordination }) {
+  const { data, supabase, run } = useRoomContext();
+  const { trip } = data;
+  const open = responsesOpen(trip);
+  // F-07: 여행지가 미정이면 응답 집계(추천 기간·예산·스타일)로 후보 추천
+  const best = c.periods[0] ?? c.fallback;
+  const recs =
+    !trip.destination_fixed && c.responseCount > 0 && best
+      ? recommend({ region: trip.region, startDate: best.start, endDate: best.end, budgetPerPerson: c.budget.recommended, styles: c.planStyles })
+      : [];
+  if (c.responseCount === 0) return null;
+  const maxS = Math.max(...c.styleCounts.map((s) => s.count), 0);
+
+  return (
+    <>
+      <section className={`${cardBox} space-y-3`} aria-label="여행 스타일">
+        {cardHead("여행 스타일", "과반이 고른 스타일(없으면 1위)이 계획에 반영돼요")}
+        <Rows
+          rows={c.styleCounts.map((s) => ({ label: LABELS.style[s.style], count: s.count, fill: c.responseCount ? s.count / c.responseCount : 0 }))}
+          labelW="w-24"
+          highlightTop={maxS}
+        />
+        <div className="space-y-2 border-t border-(--f-line) pt-3">
+          <p className="text-sm font-medium text-(--f-text)">선호 출발 시간대</p>
+          <ul className="flex flex-wrap gap-2">
+            {c.departCounts.map((d) => (
+              <li key={d.slot} className="rounded-lg bg-(--f-gray) px-2.5 py-1 text-xs font-medium text-(--f-sub)">
+                {DEPART_LABEL[d.slot]} <span className="text-(--f-text)">{d.count}명</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      {recs.length > 0 && (
+        <section className={`${cardBox} space-y-3`} aria-label="여행지 추천">
+          {cardHead("이런 여행지는 어때요?", "기간·예산·스타일에 맞춘 추천")}
+          <ul className="space-y-2">
+            {recs.map(({ destination: d, estimate, reasons }) => {
+              const listed = data.options.some((o) => o.name === d.name);
+              return (
+                <li key={d.name} className="flex flex-col gap-3 rounded-xl border border-(--f-line) bg-(--f-bg) p-3.5 sm:flex-row sm:items-center">
+                  <div className="min-w-0 flex-1 space-y-0.5 text-sm">
+                    <p className="font-bold text-(--f-text)">
+                      {d.name} <span className="text-xs font-normal text-(--f-mute)">{formatEstimate(estimate)}</span>
+                    </p>
+                    <p className="text-(--f-sub)">{d.summary}</p>
+                    {reasons.length > 0 && <p className="text-xs text-(--f-brand)">{reasons.join(" · ")}</p>}
+                  </div>
+                  {open && (
+                    <button type="button" disabled={listed} className={btnSecondary} onClick={() => run(() => addOption(supabase, trip.id, d.name))}>
+                      {listed ? "후보에 있음" : "후보에 올리기"}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
 export default function DeskDashboard({ c, onRespond }: { c: Coordination; onRespond: () => void }) {
   const { data, me } = useRoomContext();
   const answered = data.responses.some((r) => r.user_id === me);
@@ -150,7 +219,7 @@ export default function DeskDashboard({ c, onRespond }: { c: Coordination; onRes
           </div>
         </>
       )}
-      <Dashboard c={c} />
+      <StylesAndPicks c={c} />
     </>
   );
 }
