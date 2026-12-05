@@ -3,7 +3,9 @@
 
 import Link from "next/link";
 import ShellPanel, { PanelFrame, PanelInfo } from "@/components/shell/Panel";
+import Logo from "@/components/Logo";
 import { ScreenTitle } from "@/components/shell/ui";
+import { getUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "개인정보 처리 안내" };
 
@@ -40,8 +42,9 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
   { id: "contact", title: "문의", body: ["loveljh0927@naver.com"] },
 ];
 
-export default function PrivacyPage() {
-  return (
+export default async function PrivacyPage() {
+  const user = await getUser();
+  const body = (
     <div className="desk flex max-w-[640px] flex-col gap-6 bg-transparent">
       <ScreenTitle title="개인정보 처리 안내" sub="마지막 수정 2026년 12월" />
 
@@ -66,7 +69,7 @@ export default function PrivacyPage() {
 
       <Link href="/" className="text-sm font-medium text-(--f-brand) underline">처음으로</Link>
 
-      <ShellPanel>
+      <ShellPanel inline={!user}>
         <PanelFrame title="한눈에 보기">
           <PanelInfo icon="me" title="여행방에는 닉네임·프로필 사진만 보여요" />
           <PanelInfo icon="lock" title="이메일은 로그인 확인용으로만 저장돼요" />
@@ -74,6 +77,19 @@ export default function PrivacyPage() {
           <PanelInfo icon="lock" title="해외 서버로 국외 이전이 있어요" />
         </PanelFrame>
       </ShellPanel>
+    </div>
+  );
+
+  if (user) return body;
+
+  // 로그인 전(랜딩 아래 링크로 온 경우): 앱 틀이 없으므로 새 디자인 위쪽 바 + 본문만 그린다
+  return (
+    <div className="desk flex min-h-svh flex-col bg-(--f-bg) text-(--f-text)">
+      <div className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-(--f-line) bg-(--f-card) px-5 lg:h-16 lg:px-8">
+        <Logo height={20} />
+        <Link href="/login" className="text-sm font-medium text-(--f-sub) hover:text-(--f-text)">로그인</Link>
+      </div>
+      <div className="mx-auto w-full max-w-[640px] px-5 pb-10 pt-6 lg:pt-8">{body}</div>
     </div>
   );
 }

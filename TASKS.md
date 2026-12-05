@@ -233,3 +233,4 @@
 - 2026-12-05 Claude Code: 묶음 B 랜딩 가볍게(점 무늬 SVG 5종→CSS, s2_map SVGO, 사진 WebP, 첫 화면 밖 이미지 lazy, GSAP 1024px 이상만 동적 로드). 글꼴은 Google Fonts 유지 + preconnect(next/font는 한글 경로에서 Turbopack 오류). 달력은 원인 아님.
 - 2026-12-05 Claude Code: 묶음 C 주말·공휴일 달력(/api/holidays 연도별 캐시, 설문 달력·조율 히트맵 색·공휴일 표시). 방 만들기는 브라우저 기본 날짜 입력이라 제외.
 - 2026-12-05 Claude Code: 로그인 후 뒤로 가기 수정(로그인 화면 replace 이동, bfcache 복원 시 로그인 상태면 이동, 로그아웃 후 복원 시 새로고침). 옛 디자인 제거는 12-04에 이미 완료 확인.
+- 2026-12-05 Claude Code: 랜딩→로그인 사이 옛 화면 깜빡임 수정(원인: 앱 최상위 loading.tsx + 로그인 전 레이아웃의 옛 공용 헤더). 옛 헤더·CSS 삭제, loading은 로그인 후 화면에만, 개인정보 안내(로그인 전)·404·오류 화면 새 디자인.

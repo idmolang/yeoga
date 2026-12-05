@@ -1,7 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
-import Logo from "@/components/Logo";
-import Icon from "@/components/Icon";
 import AppShell from "@/components/shell/AppShell";
 import { getUser } from "@/lib/supabase/server";
 import "./globals.css";
@@ -13,7 +10,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   viewportFit: "cover", // 하단 고정 버튼이 safe area 를 반영하도록
-  themeColor: "#fbf9f6",
+  themeColor: "#f5f7fd",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -44,13 +41,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <a href="#main-content" className="skip-link">본문으로 바로가기</a>
-        <header className="site-header">
-          <div className="header-inner">
-            <Logo height={28} />
-            {!user && <nav className="public-nav" aria-label="메인 메뉴"><Link href="/#how-it-works" className="header-guide">이용 방법</Link><Link href="/login" className="header-login">로그인<Icon name="arrow" className="size-4" /></Link></nav>}
-          </div>
-        </header>
-        <main id="main-content" className="app-main">{children}</main>
+        {/* 로그인 전 화면(랜딩·로그인·개인정보 안내)은 각자 새 디자인 틀을 그린다. 공용 헤더는 두지 않는다. */}
+        <main id="main-content" className="flex w-full flex-1 flex-col overflow-x-clip">{children}</main>
       </body>
     </html>
   );

@@ -231,11 +231,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 button:disabled { cursor: not-allowed; }
 .skip-link { position: fixed; z-index: 100; top: -100px; left: 16px; padding: 12px; background: white; }
 .skip-link:focus { top: 12px; }
-.site-header { position: sticky; top: 0; z-index: 40; background: #f6fafded; backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
-.header-inner { max-width: 1160px; height: 76px; padding: 0 28px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.public-nav { display: flex; align-items: center; gap: 26px; font-size: 13px; font-weight: 600; }
-.header-login { display: inline-flex; align-items: center; gap: 12px; padding: 10px 15px; border: 1px solid var(--line); border-radius: 100px; background: white; }
-.app-main { max-width: 640px; width: 100%; margin: 0 auto; flex: 1; padding: 30px 24px 48px; }
 .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--brand-text); }
 /* Product screens share the same heading, card, and action hierarchy. */
 .ui-card { box-shadow: 0 3px 15px #25333303; }
@@ -255,10 +250,6 @@ button:disabled { cursor: not-allowed; }
 .schedule-day > h3 { padding-bottom: 13px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
 .schedule-day > ul > li { border-left: 2px solid #f0d4c9; margin-left: 4px; padding-left: 8px; }
 @media (max-width: 600px) {
-.header-inner { height: 64px; padding-inline: 20px; }
-.header-guide { display: none; }
-.header-login { padding: 9px 12px; font-size: 12px; }
-.app-main { padding: 24px 20px 35px; }
 .bottom-cta-inner { padding-inline: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -268,8 +259,6 @@ html { scroll-behavior: auto; }
 
 /* ===== 랜딩 (Figma 여가 / 랜딩 v3 · 1280) =====
    글꼴은 랜딩에서만 Noto Sans KR. 앱 나머지는 --font-sans(카페24 써라운드)를 그대로 쓴다. */
-body:has(.fl-landing) .site-header { display: none; }
-.app-main:has(.fl-landing) { max-width: none; padding: 0; overflow-x: clip; }
 .fl-landing {
   --fl-bg: #f5f7fd; --fl-card: #fff; --fl-ink: #101a31; --fl-sub: #53627e; --fl-mute: #98a3b8; --fl-gray: #f0f3f9; --fl-line: #e3e8f2;
   --fl-brand: #2269f2; --fl-b50: #edf3ff; --fl-b100: #dce7ff; --fl-panel: #1c2843;
@@ -718,10 +707,6 @@ body:has(.fl-landing) .site-header { display: none; }
   font-family: "Noto Sans KR", var(--font-sans), sans-serif;
   letter-spacing: -0.005em;
 }
-
-/* 로그인 화면(Figma v2)은 위쪽 공용 헤더 없이 화면 전체를 쓴다 */
-body:has(.login-screen) .site-header { display: none; }
-.app-main:has(.login-screen) { max-width: none; padding: 0; }
 
 /*
  * 불러오는 중 자리 표시 (loading.tsx): 0.3초 안에 내용이 오면 아예 보이지 않고, 늦을 때만 부드럽게 나타난다.
