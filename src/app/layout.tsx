@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import AppShell from "@/components/shell/AppShell";
+import PublicGuard from "@/components/shell/PublicGuard";
 import { getUser } from "@/lib/supabase/server";
 import "./globals.css";
 
@@ -25,7 +26,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
           <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" />
         </head>
-        <body className="min-h-full">
+        <body className="min-h-full" suppressHydrationWarning>
           <AppShell>{children}</AppShell>
         </body>
       </html>
@@ -39,7 +40,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" />
       </head>
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
+        <PublicGuard />
         <a href="#main-content" className="skip-link">본문으로 바로가기</a>
         {/* 로그인 전 화면(랜딩·로그인·개인정보 안내)은 각자 새 디자인 틀을 그린다. 공용 헤더는 두지 않는다. */}
         <main id="main-content" className="flex w-full flex-1 flex-col overflow-x-clip">{children}</main>

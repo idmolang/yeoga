@@ -49,6 +49,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("pageshow", check);
   }, [supabase]);
 
+  // 앱 틀 안에서 로그인 화면으로 가게 되면(세션 만료 등) 로그인 전 틀로 다시 불러온다 (앱 안 이동은 layout 을 다시 그리지 않으므로)
+  useEffect(() => {
+    if (pathname === "/login") window.location.reload();
+  }, [pathname]);
+
   const refreshTrips = useCallback(() => setTick((n) => n + 1), []);
   const shell = useMemo(() => ({ trips, refreshTrips, tripNav, setTripNav, header, setHeader, panelEl }), [trips, refreshTrips, tripNav, header, panelEl]);
 
