@@ -19,18 +19,25 @@ export default function LoginButtons({ next }: { next: string }) {
   // 로그인 화면으로 갔다가 뒤로 가기로 돌아오면 브라우저가 이 화면을 눌린 상태 그대로 복원한다(bfcache).
   // 화면이 다시 보일 때마다 "이동하는 중…"·잠금을 풀어 다시 누를 수 있게 한다.
   useEffect(() => {
-    const reset = () => setPending(null);
+    const supabase = createClient();
+    const reset = (e: PageTransitionEvent) => {
+      setPending(null);
+      // 저장돼 있던 로그인 화면이 복원됐는데 이미 로그인 상태면 메인(또는 초대 주소)으로 보낸다
+      if (e.persisted) supabase.auth.getSession().then(({ data }) => { if (data.session) window.location.replace(next); });
+    };
     window.addEventListener("pageshow", reset);
     return () => window.removeEventListener("pageshow", reset);
-  }, []);
+  }, [next]);
 
   const login = async (provider: Provider) => {
     setPending(provider);
     setError("");
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
     try {
-      const { error } = await createClient().auth.signInWithOAuth({ provider, options: { redirectTo } });
-      if (error) throw error;
+      // 로그인 화면이 방문 기록에 남지 않게 replace 로 이동한다
+      const { data, error } = await createClient().auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
+      if (error || !data.url) throw error ?? new Error("no url");
+      window.location.replace(data.url);
     } catch {
       setError("로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
       setPending(null);

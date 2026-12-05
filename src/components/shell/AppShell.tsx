@@ -40,6 +40,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return () => { alive = false; };
   }, [supabase, pathname, tick]);
 
+  // 로그아웃 후 뒤로 가기로 저장된 화면이 복원되면, 로그인 상태가 아닐 때 새로 불러와 로그인 화면으로 보낸다
+  useEffect(() => {
+    const check = (e: PageTransitionEvent) => {
+      if (e.persisted) supabase.auth.getSession().then(({ data }) => { if (!data.session) window.location.reload(); });
+    };
+    window.addEventListener("pageshow", check);
+    return () => window.removeEventListener("pageshow", check);
+  }, [supabase]);
+
   const refreshTrips = useCallback(() => setTick((n) => n + 1), []);
   const shell = useMemo(() => ({ trips, refreshTrips, tripNav, setTripNav, header, setHeader, panelEl }), [trips, refreshTrips, tripNav, header, panelEl]);
 
