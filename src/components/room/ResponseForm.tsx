@@ -15,6 +15,7 @@ import Icon from "@/components/room/desk/Icons";
 import { useRoomContext } from "@/components/room/RoomContext";
 import { muted, pageDesc, pageTitle, primaryButtonXl, row, rowGroup } from "@/components/styles";
 import { dateRange, formatKDate, weekday } from "@/lib/date";
+import { dayColor, useHolidays } from "@/lib/useHolidays";
 import { addOption, saveResponse } from "@/lib/db";
 import { responsesOpen } from "@/lib/stage";
 import { useValidation } from "@/lib/validation";
@@ -132,32 +133,41 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 function SurveyCalendar({ dates, selected, onToggle, describedBy }: { dates: string[]; selected: Set<string>; onToggle: (d: string) => void; describedBy?: string }) {
   const months = new Map<string, string[]>();
   for (const d of dates) months.set(d.slice(0, 7), [...(months.get(d.slice(0, 7)) ?? []), d]);
+  const holidays = useHolidays(dates);
   return (
     <div className="space-y-5 rounded-2xl border border-(--f-line) bg-(--f-card) px-3 py-4 sm:px-5 sm:py-5">
       {[...months.entries()].map(([month, days]) => (
         <div key={month} className="space-y-1">
           <p className="pb-1 text-center text-base font-bold">{month.slice(0, 4)}년 {Number(month.slice(5))}월</p>
           <div className="grid grid-cols-7 text-center text-xs text-(--f-mute)" aria-hidden>
-            {WEEK.map((w) => <span key={w} className="py-1">{w}</span>)}
+            {WEEK.map((w, i) => <span key={w} className={`py-1 ${i === 0 ? "text-red-500" : i === 6 ? "text-blue-500" : ""}`}>{w}</span>)}
           </div>
           <ul className="grid grid-cols-7">
             {Array.from({ length: weekday(days[0]) }, (_, i) => <li key={`b${i}`} aria-hidden />)}
             {days.map((date) => {
               const n = Number(date.slice(8));
+              const hName = holidays[date];
+              const color = dayColor(weekday(date), !!hName);
               return (
                 <li key={date} className="flex h-14 items-center justify-center">
-                  <label className="relative flex size-11 cursor-pointer items-center justify-center">
+                  <label className="relative flex size-11 cursor-pointer items-center justify-center" title={hName}>
                     <input
                       type="checkbox"
                       name="dates"
                       className="peer sr-only"
                       checked={selected.has(date)}
                       onChange={() => onToggle(date)}
-                      aria-label={formatKDate(date)}
+                      aria-label={hName ? `${formatKDate(date)} ${hName}, 공휴일` : formatKDate(date)}
                       aria-describedby={describedBy}
                     />
                     <span className="absolute inset-0 rounded-full transition-colors peer-checked:bg-(--f-brand) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--f-brand)" aria-hidden />
-                    <span className="relative text-sm font-medium peer-checked:text-white" aria-hidden>{n}</span>
+                    <span className={`relative text-sm font-medium peer-checked:text-white ${color}`} aria-hidden>{n}</span>
+                    {hName && (
+                      <>
+                        <span className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-red-500 sm:hidden" aria-hidden />
+                        <span className="absolute -bottom-2.5 left-1/2 hidden max-w-14 -translate-x-1/2 truncate text-[10px] leading-none text-red-500 sm:block" aria-hidden>{hName}</span>
+                      </>
+                    )}
                   </label>
                 </li>
               );

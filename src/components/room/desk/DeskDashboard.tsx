@@ -8,6 +8,7 @@ import { bucketCounts } from "@/components/room/desk/format";
 import { useRoomContext } from "@/components/room/RoomContext";
 import type { Coordination } from "@/lib/coordinate";
 import { weekday } from "@/lib/date";
+import { dayColor, useHolidays } from "@/lib/useHolidays";
 
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -22,6 +23,7 @@ function tone(count: number, total: number) {
 function Heatmap({ c }: { c: Coordination }) {
   const { nameOf } = useRoomContext();
   const total = c.responseCount;
+  const holidays = useHolidays(c.days.map((d) => d.date));
   const months = new Map<string, typeof c.days>();
   for (const d of c.days) months.set(d.date.slice(0, 7), [...(months.get(d.date.slice(0, 7)) ?? []), d]);
 
@@ -46,7 +48,7 @@ function Heatmap({ c }: { c: Coordination }) {
         <div key={month} className="space-y-1.5">
           {months.size > 1 && <p className="text-sm font-medium">{month.slice(0, 4)}년 {Number(month.slice(5))}월</p>}
           <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-medium text-(--f-mute)" aria-hidden>
-            {WEEK.map((w) => <span key={w}>{w}</span>)}
+            {WEEK.map((w, i) => <span key={w} className={i === 0 ? "text-red-500" : i === 6 ? "text-blue-500" : ""}>{w}</span>)}
           </div>
           <ul className="grid grid-cols-7 gap-1.5">
             {Array.from({ length: weekday(days[0].date) }, (_, i) => <li key={`b${i}`} aria-hidden />)}
@@ -54,13 +56,20 @@ function Heatmap({ c }: { c: Coordination }) {
               const n = d.available.length;
               const t = tone(n, total);
               const who = d.available.map(nameOf).join(", ");
+              const hName = holidays[d.date];
+              const color = t.all ? "" : dayColor(weekday(d.date), !!hName);
               return (
                 <li
                   key={d.date}
-                  title={n ? `${Number(d.date.slice(5, 7))}월 ${Number(d.date.slice(8))}일: ${who}` : undefined}
+                  title={n ? `${Number(d.date.slice(5, 7))}월 ${Number(d.date.slice(8))}일${hName ? ` ${hName}` : ""}: ${who}` : hName}
+                  aria-label={hName ? `${Number(d.date.slice(5, 7))}월 ${Number(d.date.slice(8))}일 ${hName}, 공휴일` : undefined}
                   className={`flex h-[49.6px] flex-col justify-between rounded-lg px-2 py-1.5 text-xs leading-normal ${t.bg} ${t.text || "text-(--f-text)"}`}
                 >
-                  <span className="font-medium">{Number(d.date.slice(8))}</span>
+                  <span className={`flex items-center gap-1 font-medium ${color}`}>
+                    {Number(d.date.slice(8))}
+                    {hName && <span className={`size-1 rounded-full ${t.all ? "bg-white" : "bg-red-500"} 2xl:hidden`} aria-hidden />}
+                    {hName && <span className="hidden max-w-16 truncate text-[10px] font-normal 2xl:inline">{hName}</span>}
+                  </span>
                   <span className={`text-right ${t.text || "text-(--f-sub)"}`}>{n ? `${n}명` : "—"}</span>
                 </li>
               );
