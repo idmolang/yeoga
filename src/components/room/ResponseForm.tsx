@@ -7,13 +7,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { DotLoader } from "@/components/ai/AiBadge";
-import BottomCTA from "@/components/BottomCTA";
 import EmptyState from "@/components/EmptyState";
 import FieldError from "@/components/FieldError";
-import Intro from "@/components/Intro";
 import Icon from "@/components/room/desk/Icons";
 import { useRoomContext } from "@/components/room/RoomContext";
-import { muted, pageDesc, pageTitle, primaryButtonXl, row, rowGroup } from "@/components/styles";
+import { cardBox, cardHead } from "@/components/room/desk/ui";
+import { btnPrimaryL } from "@/components/shell/ui";
 import { dateRange, formatKDate, weekday } from "@/lib/date";
 import { dayColor, useHolidays } from "@/lib/useHolidays";
 import { addOption, saveResponse } from "@/lib/db";
@@ -503,29 +502,40 @@ function ResponseSummary({ open, onEdit }: { open: boolean; onEdit: () => void }
   const mine = data.responses.find((r) => r.user_id === me);
   const myVotes = data.votes.filter((v) => v.user_id === me).map((v) => data.options.find((o) => o.id === v.option_id)?.name).filter(Boolean);
 
+  const rows: [string, string][] = mine
+    ? [
+        ["가능한 날짜", `${mine.available_dates.length}일 · ${mine.available_dates.slice(0, 3).map(formatKDate).join(", ")}${mine.available_dates.length > 3 ? " …" : ""}`],
+        ["희망 1인 예산", `${mine.budget.toLocaleString("ko-KR")}원`],
+        ["스타일", mine.styles.map((s) => LABELS.style[s]).join(", ")],
+        ["출발 시간대", DEPART_LABEL[mine.depart_slot]],
+        ...(!data.trip.destination_fixed ? [["투표한 여행지", myVotes.join(", ") || "없음"] as [string, string]] : []),
+      ]
+    : [];
+
   return (
-    <section aria-labelledby="my-response" className="space-y-6">
-      <Intro as="header" size="md" className="space-y-2">
-        <h2 id="my-response" className={pageTitle}>내 응답</h2>
-        {!open && <p className={pageDesc}>{data.trip.status === "collecting" ? "응답 마감일이 지나서" : "방장이 응답을 마감해서"} 더 이상 고칠 수 없어요.</p>}
-      </Intro>
+    <section aria-label="내 응답 요약" className="space-y-6">
+      {!open && (
+        <p className="text-sm text-(--f-sub)">{data.trip.status === "collecting" ? "응답 마감일이 지나서" : "방장이 응답을 마감해서"} 더 이상 고칠 수 없어요.</p>
+      )}
       {mine ? (
-        <dl className={rowGroup}>
-          <div className={row}><dt className={muted}>가능한 날짜</dt><dd className="text-right">{mine.available_dates.length}일 · {mine.available_dates.slice(0, 3).map(formatKDate).join(", ")}{mine.available_dates.length > 3 ? " …" : ""}</dd></div>
-          <div className={row}><dt className={muted}>희망 1인 예산</dt><dd className="text-right">{mine.budget.toLocaleString("ko-KR")}원</dd></div>
-          <div className={row}><dt className={muted}>스타일</dt><dd className="text-right">{mine.styles.map((s) => LABELS.style[s]).join(", ")}</dd></div>
-          <div className={row}><dt className={muted}>출발 시간대</dt><dd className="text-right">{DEPART_LABEL[mine.depart_slot]}</dd></div>
-          {!data.trip.destination_fixed && <div className={row}><dt className={muted}>투표한 여행지</dt><dd className="text-right">{myVotes.join(", ") || "없음"}</dd></div>}
-        </dl>
+        <div className={`${cardBox} space-y-1`}>
+          {cardHead("내가 낸 응답")}
+          <dl>
+            {rows.map(([k, val]) => (
+              <div key={k} className="flex items-center justify-between gap-4 border-t border-(--f-line) py-3.5 text-sm first:border-t-0">
+                <dt className="text-(--f-sub)">{k}</dt>
+                <dd className="text-right font-medium text-(--f-text)">{val}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       ) : (
         <EmptyState title="응답하지 않았어요" />
       )}
       {open && (
-        <BottomCTA>
-          <button type="button" className={`${primaryButtonXl} w-full`} onClick={onEdit}>
-            {mine ? "응답 고치기" : "응답하기"}
-          </button>
-        </BottomCTA>
+        <button type="button" className={`${btnPrimaryL} w-full sm:w-48`} onClick={onEdit}>
+          {mine ? "응답 고치기" : "응답하기"}
+        </button>
       )}
     </section>
   );
