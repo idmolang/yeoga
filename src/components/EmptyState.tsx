@@ -36,13 +36,13 @@ export default function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center">
-      <span className="flex size-16 items-center justify-center rounded-full bg-brand-50 text-brand-500" aria-hidden>
+      <span className="flex size-16 items-center justify-center rounded-full bg-(--f-brand-50) text-(--f-brand)" aria-hidden>
         <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
           {icons[icon]}
         </svg>
       </span>
-      <p className="text-lg font-bold">{title}</p>
-      {children && <p className="max-w-xs text-[15px] leading-[1.55] text-text-secondary">{children}</p>}
+      <p className="text-base font-bold text-(--f-text)">{title}</p>
+      {children && <p className="max-w-xs text-sm leading-[1.6] text-(--f-sub)">{children}</p>}
     </div>
   );
 }
