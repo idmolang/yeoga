@@ -20,4 +20,4 @@
 - [x] 5. 준비 탭 입력 폼 + AddPanel 새 모양
 - [x] 6. 내 응답 폼 + BottomCTA
 - [x] 7. FieldError·EmptyState
-- [ ] 8. 옛 파일·클래스 삭제, src 검색 0개 확인, lint·build
+- [x] 8. 옛 파일·클래스 삭제, src 검색 0개 확인, lint·build

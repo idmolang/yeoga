@@ -232,26 +232,6 @@ button:disabled { cursor: not-allowed; }
 .skip-link { position: fixed; z-index: 100; top: -100px; left: 16px; padding: 12px; background: white; }
 .skip-link:focus { top: 12px; }
 .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--brand-text); }
-/* Product screens share the same heading, card, and action hierarchy. */
-.ui-card { box-shadow: 0 3px 15px #25333303; }
-.bottom-cta { position: fixed; z-index: 30; bottom: 0; inset-inline: 0; pointer-events: none; }
-.bottom-cta-inner { pointer-events: auto; max-width: 640px; margin: auto; padding: 14px 24px max(20px,env(safe-area-inset-bottom)); background: #fbfdfff5; backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
-.bottom-cta-note { text-align: center; font-size: 12px; color: var(--text-tertiary); padding-bottom: 9px; }
-.add-panel { border: 1px solid var(--line); background: white; border-radius: 18px; }
-.add-panel > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 15px 18px; color: var(--brand-text); font-size: 14px; font-weight: 650; }
-.add-panel > summary::-webkit-details-marker { display: none; }
-.add-panel-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--brand-50); }
-.add-panel[open] > summary > svg { transform: rotate(90deg); }
-.add-panel-body { padding: 0 18px 18px; }
-.add-panel-body .ui-card { border: 0; box-shadow: none; padding: 10px 0 0; }
-.invite-panel { background: white; border: 1px solid var(--line); border-radius: 22px; padding: 24px; }
-.invite-panel textarea { border: 1px dashed #ddc9ba; background: #faf5ee; }
-.schedule-day { background: white; padding: 18px; border: 1px solid var(--line); border-radius: 18px; }
-.schedule-day > h3 { padding-bottom: 13px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
-.schedule-day > ul > li { border-left: 2px solid #f0d4c9; margin-left: 4px; padding-left: 8px; }
-@media (max-width: 600px) {
-.bottom-cta-inner { padding-inline: 20px; }
-}
 @media (prefers-reduced-motion: reduce) {
 html { scroll-behavior: auto; }
 *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
