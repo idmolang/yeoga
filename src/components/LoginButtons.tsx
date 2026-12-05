@@ -2,7 +2,7 @@
 
 // 소셜 로그인 버튼. 누르면 구글/카카오 로그인 화면으로 갔다가 /auth/callback 으로 돌아온다. (Figma 로그인 버튼: 높이 52)
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Provider = "google" | "kakao";
@@ -15,6 +15,14 @@ const PROVIDERS: Record<Provider, { label: string; className: string }> = {
 export default function LoginButtons({ next }: { next: string }) {
   const [pending, setPending] = useState<Provider | null>(null);
   const [error, setError] = useState("");
+
+  // 로그인 화면으로 갔다가 뒤로 가기로 돌아오면 브라우저가 이 화면을 눌린 상태 그대로 복원한다(bfcache).
+  // 화면이 다시 보일 때마다 "이동하는 중…"·잠금을 풀어 다시 누를 수 있게 한다.
+  useEffect(() => {
+    const reset = () => setPending(null);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
 
   const login = async (provider: Provider) => {
     setPending(provider);

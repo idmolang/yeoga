@@ -696,3 +696,18 @@ body:has(.fl-landing) .site-header { display: none; }
 /* 로그인 화면(Figma v2)은 위쪽 공용 헤더 없이 화면 전체를 쓴다 */
 body:has(.login-screen) .site-header { display: none; }
 .app-main:has(.login-screen) { max-width: none; padding: 0; }
+
+/*
+ * 불러오는 중 자리 표시 (loading.tsx): 0.3초 안에 내용이 오면 아예 보이지 않고, 늦을 때만 부드럽게 나타난다.
+ * 움직임 줄이기에서도 0.3초 기다림은 그대로 두고 나타나는 효과만 없앤다.
+ */
+.loading-delayed {
+  animation: loading-in 200ms var(--ease-out, ease-out) 300ms both;
+}
+@keyframes loading-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-delayed { animation-duration: 1ms; }
+}

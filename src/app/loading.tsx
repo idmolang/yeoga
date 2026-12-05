@@ -1,24 +1,11 @@
-// 화면 내용을 받는 동안 보이는 자리 표시 (layout 의 메뉴바·헤더는 먼저 그려지고, 이 부분만 내용으로 바뀐다)
-
-import { whiteCard } from "@/components/shell/ui";
-
-const bar = "rounded-md bg-(--f-gray) motion-safe:animate-pulse";
+// 메인 밖의 화면(여행방, 내 정보, 새 여행 등)을 받는 동안의 표시.
+// 화면마다 생김새가 달라 모양을 흉내 낸 상자를 그리지 않는다(들어올 때 덜컥 바뀌지 않게).
+// 0.3초 안에 내용이 오면 보이지 않고(.loading-delayed), 늦을 때만 작은 문구가 부드럽게 나타난다.
 
 export default function Loading() {
   return (
-    <div className="flex max-w-[640px] flex-col gap-6" aria-busy="true">
-      <p className="sr-only" role="status">불러오는 중이에요</p>
-      <div className="flex flex-col gap-2" aria-hidden>
-        <div className={`${bar} h-7 w-40`} />
-        <div className={`${bar} h-4 w-64`} />
-      </div>
-      {[0, 1].map((i) => (
-        <div key={i} className={whiteCard} aria-hidden>
-          <div className={`${bar} h-5 w-1/2`} />
-          <div className={`${bar} h-4 w-3/4`} />
-          <div className={`${bar} h-2 w-full`} />
-        </div>
-      ))}
+    <div className="loading-delayed flex min-h-40 items-center justify-center" aria-busy="true">
+      <p role="status" className="text-sm leading-[1.6] text-(--f-sub)">불러오는 중이에요…</p>
     </div>
   );
 }
