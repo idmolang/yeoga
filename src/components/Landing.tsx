@@ -49,11 +49,11 @@ function Character({ i, drop = [], tint = {} }: Variant) {
   const c = CHARACTERS[i];
   const hue = (k: string) => (tint[k] ? { filter: `hue-rotate(${tint[k]}deg)` } : undefined);
   return <span className="fl-char" aria-hidden>
-    <img src={`${A}${c.bg}.svg`} alt="" className="fl-char-bg" style={hue(c.bg)} />
+    <img loading="lazy" decoding="async" src={`${A}${c.bg}.svg`} alt="" className="fl-char-bg" style={hue(c.bg)} />
     {c.layers.filter((l) => !drop.includes(l.img)).map((l) => {
       const style = { ...hue(l.img), inset: l.inset, maskImage: `url(${A}char_hoodie.svg)`, maskPosition: l.pos, maskSize: "57.6px 57.6px", maskRepeat: "no-repeat", maskMode: "alpha", maskClip: "no-clip", maskComposite: "intersect" } as CSSProperties;
       return <span key={l.img} className="fl-char-layer" style={style}>
-        {l.wrap ? <span style={{ position: "absolute", inset: l.wrap }}><img src={`${A}${l.img}.svg`} alt="" /></span> : <img src={`${A}${l.img}.svg`} alt="" />}
+        {l.wrap ? <span style={{ position: "absolute", inset: l.wrap }}><img loading="lazy" decoding="async" src={`${A}${l.img}.svg`} alt="" /></span> : <img loading="lazy" decoding="async" src={`${A}${l.img}.svg`} alt="" />}
       </span>;
     })}
   </span>;
@@ -70,10 +70,10 @@ const STORIES: { text: string; who: string; v: Variant }[] = [
 
 // 등장 순서: 강릉 → 부산 → 여수 → 제주 (배열 순서 = 등장 순서)
 const PINS = [
-  { name: "강릉", left: 342.4, top: -12.62, photo: "photo_gangneung.png", votes: 1 },
-  { name: "부산", left: 341.36, top: 231.3, photo: "photo_busan_lg.png", votes: 3, big: true },
-  { name: "여수", left: 177.28, top: 342.39, photo: "photo_yeosu.png", votes: 1 },
-  { name: "제주", left: 73.84, top: 473.03, photo: "photo_jeju.png", votes: 2 },
+  { name: "강릉", left: 342.4, top: -12.62, photo: "photo_gangneung.webp", votes: 1 },
+  { name: "부산", left: 341.36, top: 231.3, photo: "photo_busan_lg.webp", votes: 3, big: true },
+  { name: "여수", left: 177.28, top: 342.39, photo: "photo_yeosu.webp", votes: 1 },
+  { name: "제주", left: 73.84, top: 473.03, photo: "photo_jeju.webp", votes: 2 },
 ];
 
 // 채팅 시간표(초, 장면이 보인 시점 기준). 입력 중 0.6초 → 말풍선 등장, 다음 메시지는 0.8초 뒤에 입력 시작
@@ -86,7 +86,7 @@ const T = (t: number) => ({ "--t": t }) as CSSProperties;
 
 // 마지막 화면의 여행지 알약 띠 (앞 4개는 기존 사진, 뒤 4개는 점 아이콘)
 const CHIPS: { t: string; photo?: string }[] = [
-  { t: "강릉 바다", photo: "photo_gangneung.png" }, { t: "부산 야경", photo: "photo_busan_sm.png" }, { t: "여수 밤바다", photo: "photo_yeosu.png" }, { t: "제주 오름", photo: "photo_jeju.png" },
+  { t: "강릉 바다", photo: "photo_gangneung.webp" }, { t: "부산 야경", photo: "photo_busan_sm.webp" }, { t: "여수 밤바다", photo: "photo_yeosu.webp" }, { t: "제주 오름", photo: "photo_jeju.webp" },
   { t: "경주" }, { t: "전주" }, { t: "속초" }, { t: "통영" },
 ];
 const bob = (dur: number, amp: number, delay: number) => ({ "--dur": `${dur}s`, "--amp": `${amp}px`, "--dl": `${delay}s` }) as CSSProperties;
@@ -139,26 +139,26 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
     {/* ───── 섹션 1 · 여가가 하는 일 ───── */}
     <Motion as="section" id="how-it-works" className="fl-sec fl-s1">
       <div className="fl-canvas fl-pad">
-        <img src={`${A}s1_blur_a.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: 1040 - 90, top: -120 - 90, width: 380 * 1.4736, height: 380 * 1.4736 }} />
-        <img src={`${A}s1_blur_b.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: -160 - 100, top: 420 - 100, width: 420 * 1.4762, height: 420 * 1.4762 }} />
-        <img src={`${A}s1_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
+        <img loading="lazy" decoding="async" src={`${A}s1_blur_a.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: 1040 - 90, top: -120 - 90, width: 380 * 1.4736, height: 380 * 1.4736 }} />
+        <img loading="lazy" decoding="async" src={`${A}s1_blur_b.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: -160 - 100, top: 420 - 100, width: 420 * 1.4762, height: 420 * 1.4762 }} />
+        <div aria-hidden className="fl-abs fl-dots fl-dotgrid d-s1" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
         <div className="fl-head">
           <h2 className="m" style={mi(0)}>말만 하던 여행,<br />여가가 끝까지 데려가요</h2>
           <p className="m m-keep" style={mi(1)}>단톡방에서 흐지부지되던 여행 얘기를<br />모으고, 정리하고, 준비까지 이어 줘요.</p>
         </div>
         <div className="fl-cards3">
           <article className="fl-fcard m" style={mi(2)}>
-            <span className="fl-ficon"><img src={`${A}i_link.svg`} alt="" /></span>
+            <span className="fl-ficon"><img loading="lazy" decoding="async" src={`${A}i_link.svg`} alt="" /></span>
             <h3>링크 하나로 모으기</h3>
             <p>여행방을 만들고 단톡방에 링크만 보내요</p>
             <div className="fl-piece" aria-hidden>
               <div className="fl-copycard"><small>초대 링크</small><div><span>yeoga.vercel.app/t/winter</span><b>복사</b></div></div>
-              <div className="fl-pill dark" style={{ left: 150, top: -6 }}><img src={`${A}i_check16.svg`} alt="" />링크를 복사했어요</div>
+              <div className="fl-pill dark" style={{ left: 150, top: -6 }}><img loading="lazy" decoding="async" src={`${A}i_check16.svg`} alt="" />링크를 복사했어요</div>
               <div className="fl-pill white fl-friends" style={{ left: 110, top: 150 }}><span><Av n="준" /><Av n="서" /><Av n="지" /></span>친구들이 들어왔어요</div>
             </div>
           </article>
           <article className="fl-fcard m" style={mi(3)}>
-            <span className="fl-ficon"><img src={`${A}i_chart.svg`} alt="" /></span>
+            <span className="fl-ficon"><img loading="lazy" decoding="async" src={`${A}i_chart.svg`} alt="" /></span>
             <h3>알아서 정리</h3>
             <p>응답이 모이면 모두 되는 날과 추천 예산이 바로 나와요</p>
             <div className="fl-piece" aria-hidden>
@@ -170,17 +170,17 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
                   {[6, 7, 8, 9, 10, 11, 12].map((d) => <span key={d} className={d === 6 ? "h-c" : d === 7 ? "h-b" : "h-a"} style={{ "--c": d + 1 } as CSSProperties}>{d}</span>)}
                 </div>
               </div>
-              <div className="fl-pill brand" style={{ left: 70, top: 178 }}><img src={`${A}i_calcheck16.svg`} alt="" />모두 되는 날  12월 5~6일</div>
+              <div className="fl-pill brand" style={{ left: 70, top: 178 }}><img loading="lazy" decoding="async" src={`${A}i_calcheck16.svg`} alt="" />모두 되는 날  12월 5~6일</div>
             </div>
           </article>
           <article className="fl-fcard m" style={mi(4)}>
-            <span className="fl-ficon"><img src={`${A}i_checksq.svg`} alt="" /></span>
+            <span className="fl-ficon"><img loading="lazy" decoding="async" src={`${A}i_checksq.svg`} alt="" /></span>
             <h3>확정하면 준비까지</h3>
             <p>할 일, 일정, 정산을 친구들과 같이 챙겨요</p>
             <div className="fl-piece" aria-hidden>
               <div className="fl-todo">
                 {([["숙소 예약", "민", "민지", true], ["KTX 예매", "준", "준호", true], ["첫날 저녁 식당 정하기", "서", "서연", false]] as const).map(([t, a, n, done]) => <div key={t}>
-                  <span className={`box ${done ? "done" : ""}`}>{done && <img src={`${A}i_check14.svg`} alt="" />}</span>
+                  <span className={`box ${done ? "done" : ""}`}>{done && <img loading="lazy" decoding="async" src={`${A}i_check14.svg`} alt="" />}</span>
                   <em className={done ? "" : "now"}>{t}</em>
                   <span className="chip"><Av n={a} size={22} />{n}</span>
                 </div>)}
@@ -195,16 +195,16 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
     {/* ───── 섹션 2 · 어디로 갈까 ───── */}
     <Motion as="section" className="fl-sec fl-s2">
       <div className="fl-canvas fl-pad fl-s2-in">
-        <img src={`${A}s2_curve.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: 760, top: -260, width: 720, height: 684 }} />
-        <img src={`${A}s2_blur.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: 60 - 110, top: 120 - 110, width: 520 * 1.4231, height: 520 * 1.4231 }} />
-        <img src={`${A}dots_760.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
+        <img loading="lazy" decoding="async" src={`${A}s2_curve.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: 760, top: -260, width: 720, height: 684 }} />
+        <img loading="lazy" decoding="async" src={`${A}s2_blur.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: 60 - 110, top: 120 - 110, width: 520 * 1.4231, height: 520 * 1.4231 }} />
+        <div aria-hidden className="fl-abs fl-dots fl-dotgrid d-760" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
         <div className="fl-map-wrap">
           <div className="fl-map" aria-hidden>
-            <img src={`${A}s2_map.svg`} alt="" className="fl-map-img m m-fade" style={{ ...mi(0), left: 132.4, top: 2.02, width: 343, height: 612 }} />
+            <img loading="lazy" decoding="async" src={`${A}s2_map.svg`} alt="" className="fl-map-img m m-fade" style={{ ...mi(0), left: 132.4, top: 2.02, width: 343, height: 612 }} />
             {PINS.map((p, i) => <div key={p.name} className={`fl-pin pin-seq ${p.big ? "big" : ""}`} style={{ "--k": i, left: p.left, top: p.top } as CSSProperties}>
-              <span className="tail"><span><img src={`${A}pin_tail.svg`} alt="" /></span></span>
-              <span className="pin-ring"><img src={`${A}${p.big ? "pin_ring_lg" : "pin_ring"}.svg`} alt="" /></span>
-              <img src={`${A}${p.photo}`} alt="" className="photo" width={p.big ? 128 : 96} height={p.big ? 128 : 96} />
+              <span className="tail"><span><img loading="lazy" decoding="async" src={`${A}pin_tail.svg`} alt="" /></span></span>
+              <span className="pin-ring"><img loading="lazy" decoding="async" src={`${A}${p.big ? "pin_ring_lg" : "pin_ring"}.svg`} alt="" /></span>
+              <img loading="lazy" decoding="async" src={`${A}${p.photo}`} alt="" className="photo" width={p.big ? 128 : 96} height={p.big ? 128 : 96} />
               <span className="name">{p.name}</span>
               <span className="vote vote-seq"><CountUp to={p.votes} suffix="표" delay={2.7 + i * 0.3} duration={0.5} /></span>
             </div>)}
@@ -214,10 +214,10 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
           <h2 className="m" style={mi(1)}>바다, 맛집, 야경.<br />이번엔 어디로<br />갈까요?</h2>
           <p className="m m-keep" style={mi(2)}>가고 싶은 곳을 올리면 친구들이 투표해요</p>
           <Link href={START} className="fl-search m m-keep" style={mi(3)} aria-label="여행방 만들기">
-            <span className="f"><img src={`${A}i_pen.svg`} alt="" /><span><b>여행 이름</b><small>무슨 여행이에요?</small></span></span>
+            <span className="f"><img loading="lazy" decoding="async" src={`${A}i_pen.svg`} alt="" /><span><b>여행 이름</b><small>무슨 여행이에요?</small></span></span>
             <span className="sep" />
-            <span className="f"><img src={`${A}i_calendar.svg`} alt="" /><span><b>언제쯤</b><small>대략 언제 갈까요?</small></span></span>
-            <span className="go"><img src={`${A}i_arrow_right22.svg`} alt="" /></span>
+            <span className="f"><img loading="lazy" decoding="async" src={`${A}i_calendar.svg`} alt="" /><span><b>언제쯤</b><small>대략 언제 갈까요?</small></span></span>
+            <span className="go"><img loading="lazy" decoding="async" src={`${A}i_arrow_right22.svg`} alt="" /></span>
           </Link>
         </div>
       </div>
@@ -226,9 +226,9 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
     {/* ───── 섹션 3 · 단톡방에서 시작해요 ───── */}
     <Motion as="section" className="fl-sec fl-s3">
       <div className="fl-canvas fl-pad">
-        <img src={`${A}s3_blur_a.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: -120 - 80, top: -100 - 80, width: 320 * 1.5, height: 320 * 1.5 }} />
-        <img src={`${A}s3_blur_b.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: 860 - 90, top: 300 - 90, width: 460 * 1.3914, height: 460 * 1.3914 }} />
-        <img src={`${A}s3_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
+        <img loading="lazy" decoding="async" src={`${A}s3_blur_a.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: -120 - 80, top: -100 - 80, width: 320 * 1.5, height: 320 * 1.5 }} />
+        <img loading="lazy" decoding="async" src={`${A}s3_blur_b.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: 860 - 90, top: 300 - 90, width: 460 * 1.3914, height: 460 * 1.3914 }} />
+        <div aria-hidden className="fl-abs fl-dots fl-dotgrid d-s3" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
         <div className="fl-head">
           <h2 className="m" style={mi(0)}>단톡방에서 나온 그 말,<br />그대로 여행이 돼요</h2>
           <div className="fl-head-right m m-keep" style={mi(1)}>
@@ -247,19 +247,19 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
               <div className="row me" style={T(4.8)}><div className="col"><span className="bub me seq-bub">부산 어때?</span><span className="typing me seq-typing"><i /><i /><i /></span></div></div>
               <div className="row me" style={T(6.2)}>
                 <div className="col">
-                  <div className="linkcard seq-bub"><span className="ic"><img src={`${A}i_plane20.svg`} alt="" /></span><div><b>여가 · 겨울 졸업 여행</b><small>날짜·예산·여행지 응답하기</small><em>yeoga.vercel.app</em></div></div>
+                  <div className="linkcard seq-bub"><span className="ic"><img loading="lazy" decoding="async" src={`${A}i_plane20.svg`} alt="" /></span><div><b>여가 · 겨울 졸업 여행</b><small>날짜·예산·여행지 응답하기</small><em>yeoga.vercel.app</em></div></div>
                   <span className="typing me seq-typing"><i /><i /><i /></span>
                 </div>
               </div>
             </div>
           </div>
-          <span className="fl-turn seq-flash" style={T(6.95)} aria-hidden><img src={`${A}i_arrow26.svg`} alt="" /></span>
+          <span className="fl-turn seq-flash" style={T(6.95)} aria-hidden><img loading="lazy" decoding="async" src={`${A}i_arrow26.svg`} alt="" /></span>
           <div className="fl-pack m m-right" style={mi(1)} aria-hidden>
             <div className="sum">
               <div className="sum-head"><b>여가가 정리했어요</b></div>
-              <div className="sum-row" style={T(7.5)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><span className="ic seq-fill"><img src={`${A}i_people22.svg`} alt="" /></span><div className="seq-fill"><small>참여</small><b>4명</b></div></div>
-              <div className="sum-row" style={T(8.2)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><span className="ic seq-fill"><img src={`${A}i_calendar.svg`} alt="" /></span><div className="seq-fill"><small>모두 되는 날</small><b>12월 5~6일</b></div></div>
-              <div className="sum-row" style={T(8.9)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><img src={`${A}photo_busan_sm.png`} alt="" className="ph seq-fill" width={44} height={44} /><div className="seq-fill"><small>여행지 1위</small><b>부산</b></div></div>
+              <div className="sum-row" style={T(7.5)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><span className="ic seq-fill"><img loading="lazy" decoding="async" src={`${A}i_people22.svg`} alt="" /></span><div className="seq-fill"><small>참여</small><b>4명</b></div></div>
+              <div className="sum-row" style={T(8.2)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><span className="ic seq-fill"><img loading="lazy" decoding="async" src={`${A}i_calendar.svg`} alt="" /></span><div className="seq-fill"><small>모두 되는 날</small><b>12월 5~6일</b></div></div>
+              <div className="sum-row" style={T(8.9)}><span className="skel"><i className="b" /><i className="l1" /><i className="l2" /></span><img loading="lazy" decoding="async" src={`${A}photo_busan_sm.webp`} alt="" className="ph seq-fill" width={44} height={44} /><div className="seq-fill"><small>여행지 1위</small><b>부산</b></div></div>
             </div>
             <div className="fl-pill white fl-friends fl-float" style={{ left: 200, top: 0 }}><span><Av n="민" /><Av n="준" /><Av n="서" /><Av n="지" /></span>4명 응답</div>
           </div>
@@ -270,13 +270,13 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
     {/* ───── 섹션 4 · 방장은 PC로, 친구들은 휴대폰으로 ───── */}
     <Motion as="section" className="fl-sec fl-s4">
       <div className="fl-canvas fl-pad fl-s4-in">
-        <img src={`${A}s4_curve.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: -260, top: 300, width: 720, height: 684 }} />
-        <img src={`${A}s4_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
+        <img loading="lazy" decoding="async" src={`${A}s4_curve.svg`} alt="" aria-hidden className="fl-abs fl-par" style={{ left: -260, top: 300, width: 720, height: 684 }} />
+        <div aria-hidden className="fl-abs fl-dots fl-dotgrid d-s4" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
         <div className="fl-mock-wrap">
           <div className="fl-mock" aria-hidden>
-            <img src={`${A}s4_glow.svg`} alt="" className="glow" />
+            <img loading="lazy" decoding="async" src={`${A}s4_glow.svg`} alt="" className="glow" />
             <div className="pc m m-left" style={mi(0)}>
-              <img src={`${A}s4_window_top.svg`} alt="" className="wtop" />
+              <img loading="lazy" decoding="async" src={`${A}s4_window_top.svg`} alt="" className="wtop" />
               <div className="side"><i className="logo" /><i className="l" style={{ top: 52, width: 70 }} /><i className="l" style={{ top: 82, width: 60 }} /><i className="sel" /><i className="selbar" />{[142, 172, 202, 232].map((t, k) => <i key={t} className="l" style={{ top: t, width: [70, 60, 50, 70][k] }} />)}</div>
               <div className="mid">
                 <b>조율 현황</b>
@@ -296,8 +296,8 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
                 <span className="next">다음</span>
               </div>
             </div>
-            <div className="fl-pill brand fl-float m m-pop" style={{ ...mi(3), left: 320, top: 4 }}><img src={`${A}i_people16.svg`} alt="" />응답 4/5명</div>
-            <div className="fl-pill white fl-float fl-float-b m m-pop" style={{ ...mi(4), left: 300, top: 430 }}><img src={`${A}i_check16_blue.svg`} alt="" />클릭만으로 응답</div>
+            <div className="fl-pill brand fl-float m m-pop" style={{ ...mi(3), left: 320, top: 4 }}><img loading="lazy" decoding="async" src={`${A}i_people16.svg`} alt="" />응답 4/5명</div>
+            <div className="fl-pill white fl-float fl-float-b m m-pop" style={{ ...mi(4), left: 300, top: 430 }}><img loading="lazy" decoding="async" src={`${A}i_check16_blue.svg`} alt="" />클릭만으로 응답</div>
           </div>
         </div>
         <div className="fl-s4-text">
@@ -312,9 +312,9 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
     {/* ───── 섹션 5 · 사용자 이야기 ───── */}
     <Motion as="section" className="fl-sec fl-s5">
       <div className="fl-decor" aria-hidden>
-        <img src={`${A}s5_blur.svg`} alt="" className="fl-abs fl-par" style={{ left: -140 - 100, top: 460 - 100, width: 420 * 1.4762, height: 420 * 1.4762 }} />
-        <img src={`${A}s5_curve.svg`} alt="" className="fl-abs fl-par" style={{ left: 700, top: -300, width: 760, height: 722 }} />
-        <img src={`${A}dots_760.svg`} alt="" className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
+        <img loading="lazy" decoding="async" src={`${A}s5_blur.svg`} alt="" className="fl-abs fl-par" style={{ left: -140 - 100, top: 460 - 100, width: 420 * 1.4762, height: 420 * 1.4762 }} />
+        <img loading="lazy" decoding="async" src={`${A}s5_curve.svg`} alt="" className="fl-abs fl-par" style={{ left: 700, top: -300, width: 760, height: 722 }} />
+        <div aria-hidden className="fl-abs fl-dots fl-dotgrid d-760" style={{ left: 0, top: 0, width: 1280, height: 760 }} />
       </div>
       <div className="fl-canvas fl-s5-top">
         <div className="fl-s5-title m" style={mi(0)}><div className="row"><h2>이런 친구들을<br />위해 만들었어요</h2></div></div>
@@ -336,29 +336,29 @@ export default function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
     {/* ───── 섹션 6 · 마지막 행동 유도 ───── */}
     <Motion as="section" className="fl-sec fl-s6">
       <div className="fl-canvas fl-s6-in">
-        <img src={`${A}s6_blur_a.svg`} alt="" aria-hidden className="fl-abs fl-par fl-drift" style={{ left: 980 - 90, top: 380 - 90, width: 420 * 1.4286, height: 420 * 1.4286 }} />
-        <img src={`${A}s6_blur_b.svg`} alt="" aria-hidden className="fl-abs fl-par fl-drift fl-drift-b" style={{ left: -120 - 90, top: -160 - 90, width: 460 * 1.3914, height: 460 * 1.3914 }} />
-        <img src={`${A}s6_dots.svg`} alt="" aria-hidden className="fl-abs fl-dots" style={{ left: 0, top: 0, width: 1280, height: 720 }} />
+        <img loading="lazy" decoding="async" src={`${A}s6_blur_a.svg`} alt="" aria-hidden className="fl-abs fl-par fl-drift" style={{ left: 980 - 90, top: 380 - 90, width: 420 * 1.4286, height: 420 * 1.4286 }} />
+        <img loading="lazy" decoding="async" src={`${A}s6_blur_b.svg`} alt="" aria-hidden className="fl-abs fl-par fl-drift fl-drift-b" style={{ left: -120 - 90, top: -160 - 90, width: 460 * 1.3914, height: 460 * 1.3914 }} />
+        <div aria-hidden className="fl-abs fl-dots fl-dotgrid d-s6" style={{ left: 0, top: 0, width: 1280, height: 720 }} />
         <h2 className="m" style={mi(0)}>이번 여행은<br />진짜로 가 봐요</h2>
         <Link href={START} className="fl-cta white m" style={mi(1)}>시작하기</Link>
         <div className="fl-chipbar m" style={mi(2)} aria-hidden>
           <div className="fl-chipbar-track">
             {[0, 1, 2].map((set) => <div key={set} className="fl-chipbar-set">
-              {[...CHIPS, ...CHIPS].map((c, k) => <span key={`${c.t}${k}`} className={`fl-chip ${k >= CHIPS.length ? "dup" : ""}`}>{c.photo ? <img src={`${A}${c.photo}`} alt="" className="cp" /> : <img src={`${A}band_dot.svg`} alt="" className="cd" />}{c.t}</span>)}
+              {[...CHIPS, ...CHIPS].map((c, k) => <span key={`${c.t}${k}`} className={`fl-chip ${k >= CHIPS.length ? "dup" : ""}`}>{c.photo ? <img loading="lazy" decoding="async" src={`${A}${c.photo}`} alt="" className="cp" /> : <img loading="lazy" decoding="async" src={`${A}band_dot.svg`} alt="" className="cd" />}{c.t}</span>)}
             </div>)}
           </div>
         </div>
         <div className="fl-fc a m m-pop" style={mi(3)} aria-hidden><div className="in fl-bob" style={bob(5.2, -12, -0.8)}><span className="avs"><Av n="민" size={30} /><Av n="준" size={30} /><Av n="서" size={30} /><Av n="지" size={30} /></span><div><small>참여</small><b>4명</b></div></div></div>
-        <div className="fl-fc b m m-pop" style={mi(4)} aria-hidden><div className="in fl-bob" style={bob(6.4, -9, -2.6)}><img src={`${A}photo_busan_sm.png`} alt="" width={44} height={44} className="ph" /><div><small>여행지 1위</small><b>부산</b></div></div></div>
-        <div className="fl-fc c m m-pop" style={mi(5)} aria-hidden><div className="in fl-bob" style={bob(4.6, -14, -1.7)}><span className="ic"><img src={`${A}i_calendar.svg`} alt="" /></span><div><small>모두 되는 날</small><b>12월 5일</b></div></div></div>
-        <div className="fl-fc d m m-pop" style={mi(6)} aria-hidden><div className="in fl-bob" style={bob(6.9, -11, -3.9)}><span className="ic"><img src={`${A}i_people22.svg`} alt="" /></span><div><small>응답</small><b>4/5명</b></div></div></div>
-        <div className="fl-fc e m m-pop" style={mi(7)} aria-hidden><div className="in fl-bob" style={bob(5.7, -8, -4.4)}><span className="ic solid"><img src={`${A}i_chart.svg`} alt="" /></span><div><small>추천 예산</small><b>25만 원</b></div></div></div>
-        <div className="fl-fc f m m-pop" style={mi(8)} aria-hidden><div className="in fl-bob" style={bob(4.2, -13, -0.3)}><span className="ic solid"><img src={`${A}i_plane20.svg`} alt="" /></span><div><small>출발까지</small><b>D-12</b></div></div></div>
+        <div className="fl-fc b m m-pop" style={mi(4)} aria-hidden><div className="in fl-bob" style={bob(6.4, -9, -2.6)}><img loading="lazy" decoding="async" src={`${A}photo_busan_sm.webp`} alt="" width={44} height={44} className="ph" /><div><small>여행지 1위</small><b>부산</b></div></div></div>
+        <div className="fl-fc c m m-pop" style={mi(5)} aria-hidden><div className="in fl-bob" style={bob(4.6, -14, -1.7)}><span className="ic"><img loading="lazy" decoding="async" src={`${A}i_calendar.svg`} alt="" /></span><div><small>모두 되는 날</small><b>12월 5일</b></div></div></div>
+        <div className="fl-fc d m m-pop" style={mi(6)} aria-hidden><div className="in fl-bob" style={bob(6.9, -11, -3.9)}><span className="ic"><img loading="lazy" decoding="async" src={`${A}i_people22.svg`} alt="" /></span><div><small>응답</small><b>4/5명</b></div></div></div>
+        <div className="fl-fc e m m-pop" style={mi(7)} aria-hidden><div className="in fl-bob" style={bob(5.7, -8, -4.4)}><span className="ic solid"><img loading="lazy" decoding="async" src={`${A}i_chart.svg`} alt="" /></span><div><small>추천 예산</small><b>25만 원</b></div></div></div>
+        <div className="fl-fc f m m-pop" style={mi(8)} aria-hidden><div className="in fl-bob" style={bob(4.2, -13, -0.3)}><span className="ic solid"><img loading="lazy" decoding="async" src={`${A}i_plane20.svg`} alt="" /></span><div><small>출발까지</small><b>D-12</b></div></div></div>
       </div>
     </Motion>
 
     <footer className="fl-footer">
-      <img src={`${A}logo.png`} alt="여가" className="fl-flogo" />
+      <img loading="lazy" decoding="async" src={`${A}logo.png`} alt="여가" className="fl-flogo" />
       <span>친구 여행 조율 서비스</span>
       <Link href="/privacy">개인정보 처리 안내</Link>
     </footer>

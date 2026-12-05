@@ -6,8 +6,7 @@
 // - 기존 CSS keyframes·.m 등장 효과는 그대로 두고 "재생 시계"만 스크롤에 연결한다. 움직이는 속성은 transform·opacity 뿐.
 // - 1024px 미만 · 움직임 줄이기에서는 아무것도 하지 않아 일반 스크롤로 모든 내용이 처음부터 보인다. 실패하면 되돌려 보이게 한다.
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
 import { counterAt } from "@/components/landingTimeline";
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -39,16 +38,51 @@ const SCENES: Record<string, { stag: number; pps: number }> = {
 
 type Item = { animation: Animation; delay: number; length: number; css: boolean };
 
+// 스크롤 연출을 켜는 조건. 이 조건일 때만 GSAP(약 46KB gzip)을 받는다 → 휴대폰·좁은 화면·움직임 줄이기에서는 받지 않는다.
+const QUERY = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+type Gsap = typeof import("gsap").gsap;
+type Engine = { gsap: Gsap; ScrollTrigger: typeof ScrollTriggerType };
+
+let engine: Promise<Engine> | null = null;
+function loadEngine() {
+  engine ??= Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([g, st]) => ({ gsap: g.gsap, ScrollTrigger: st.ScrollTrigger }));
+  return engine;
+}
+// 넓은 화면이면 이 파일이 실행되자마자(화면 연결 전) 받기 시작해 예전과 같은 시점에 준비되게 한다
+if (typeof window !== "undefined" && window.matchMedia?.(QUERY).matches) loadEngine().catch(() => { engine = null; });
+
 export function Parallax({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const root = ref.current;
     if (!root) return;
+    const mq = window.matchMedia(QUERY);
+    let cleanup: (() => void) | null = null;
+    let cancelled = false;
+    let started = false;
+    const start = () => {
+      if (started || !mq.matches) return;
+      started = true;
+      mq.removeEventListener("change", start);
+      loadEngine()
+        .then(({ gsap, ScrollTrigger }) => { if (!cancelled) cleanup = setup(root, gsap, ScrollTrigger); })
+        .catch(() => { engine = null; }); // 받지 못하면 연출 없이 모든 내용이 보이는 상태 그대로
+    };
+    start();
+    if (!started) mq.addEventListener("change", start); // 좁게 열었다가 넓히면 그때 받는다
+    return () => { cancelled = true; mq.removeEventListener("change", start); cleanup?.(); };
+  }, []);
+  return <div ref={ref} className={className}>{children}</div>;
+}
+
+/** 예전 useLayoutEffect 본문 그대로 (gsap·ScrollTrigger 를 인자로 받는 것만 다르다). 되돌리기 함수를 돌려준다 */
+function setup(root: HTMLDivElement, gsap: Gsap, ScrollTrigger: typeof ScrollTriggerType) {
+  {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
     const failOpen = () => { try { mm.revert(); } catch { /* 이미 되돌려짐 */ } };
 
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+    mm.add(QUERY, () => {
       if (!Element.prototype.animate) return;
       root.classList.add("fl-scroll-story");
       const owned: Animation[] = []; // 우리가 만든 WAAPI 애니메이션(되돌릴 때 취소)
@@ -188,8 +222,7 @@ export function Parallax({ children, className = "" }: { children: ReactNode; cl
     const onError = () => failOpen();
     window.addEventListener("error", onError, { once: true });
     return () => { window.removeEventListener("error", onError); mm.revert(); };
-  }, []);
-  return <div ref={ref} className={className}>{children}</div>;
+  }
 }
 
 export function CountUp({ to, suffix = "", delay = 0, duration = .5 }: { to: number; suffix?: string; delay?: number; duration?: number }) {

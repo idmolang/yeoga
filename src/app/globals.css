@@ -285,6 +285,32 @@ body:has(.fl-landing) .site-header { display: none; }
 .fl-pad { padding: 72px 48px; }
 .fl-abs { position: absolute; max-width: none; pointer-events: none; }
 .fl-dots { opacity: 1; }
+/*
+ * 배경 점 무늬 (예전 *_dots.svg 6장을 CSS 로 바꿈, 파일 0바이트).
+ * Figma 원본: 지름 3.2px 점, 가로 26px 간격, 줄 간격 26px, 홀수 줄은 13px 밀림 → 26×52 타일 하나에 점 2개.
+ * 점 가장자리는 1.6px 반지름 앞뒤 0.3px 를 부드럽게 (SVG 의 안티에일리어싱과 비슷하게).
+ */
+.fl-dotgrid {
+  --dot: #dce7ff;
+  background-image:
+    radial-gradient(circle at 1.6px 1.6px, var(--dot) 1.3px, transparent 1.9px),
+    radial-gradient(circle at 14.6px 27.6px, var(--dot) 1.3px, transparent 1.9px);
+  background-size: 26px 52px;
+  background-repeat: repeat;
+}
+.fl-dotgrid.d-s1 { opacity: .7; }
+.fl-dotgrid.d-s3 { opacity: .6; }
+.fl-dotgrid.d-760 { opacity: .8; }
+.fl-dotgrid.d-s4 { --dot: #2c3a5a; opacity: .9; }
+/* 섹션 6: 원본 1280×640 을 720 높이로 늘려 그렸으므로 세로만 1.125배 (점은 세로로 살짝 긴 타원) */
+.fl-dotgrid.d-s6 {
+  --dot: #fff;
+  opacity: .14;
+  background-image:
+    radial-gradient(ellipse 1.6px 1.8px at 1.6px 1.8px, var(--dot) 81%, transparent 119%),
+    radial-gradient(ellipse 1.6px 1.8px at 14.6px 31.05px, var(--dot) 81%, transparent 119%);
+  background-size: 26px 58.5px;
+}
 .fl-cta { display: inline-block; padding: 15px 25px; border-radius: 12px; background: var(--fl-brand); color: #fff; font-size: 18px; font-weight: 700; line-height: normal; box-shadow: 0 10px 24px #2269f236; white-space: nowrap; transition: transform .15s, background .15s, box-shadow .15s; }
 .fl-cta:hover { background: #1b57cc; transform: translateY(-2px); box-shadow: 0 14px 28px #2269f23d; }
 .fl-cta.white { background: #fff; color: var(--fl-brand); padding-inline: 36px; height: 60px; }

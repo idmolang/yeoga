@@ -230,3 +230,4 @@
 - 2026-12-05 Claude Code: 묶음 A 로딩 개선(메인 요약 DB 함수+예전 방식 대체, loading.tsx, 로그인 확인 1번·요청 동시, 여행방 데이터 서버에서 미리보기와 동시에). SQL `supabase/batch_a.sql` 실행 대기. PLAN_FEEDBACK.md에 비밀 키·ai_calls 90일 자동 삭제 반영.
 - 2026-12-05 Claude Code: 로그인 버튼 뒤로 가기(bfcache) 잠김 해제(pageshow), 불러오는 중 표시 0.3초 지연·페이드, 메인 자리 표시를 실제 카드 크기에 맞춤(메인은 app/(home)/ 로 이동, 다른 화면은 문구만).
 - 2026-12-05 Claude Code: 어드민 페이지 계획 `PLAN_ADMIN.md` 작성(코드·DB 변경 없음). 승인 대기.
+- 2026-12-05 Claude Code: 묶음 B 랜딩 가볍게(점 무늬 SVG 5종→CSS, s2_map SVGO, 사진 WebP, 첫 화면 밖 이미지 lazy, GSAP 1024px 이상만 동적 로드). next/font는 한글 경로에서 Turbopack 오류로 보류. 달력은 원인 아님.
