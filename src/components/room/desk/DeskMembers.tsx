@@ -1,13 +1,13 @@
 "use client";
 
 // PC 응답 현황 (Figma 방장 / 응답 현황): 참여자별 응답 여부·응답 시각 표
-// 이름 바꾸기·방 나가기는 기존 MembersCard 를 표 아래에 그대로 둔다.
+// 이름 바꾸기·방 나가기는 MembersCard(새 부품 모양)를 표 아래에 둔다.
 
 import { useState } from "react";
 import { cardBox, PageTitle } from "@/components/room/desk/ui";
 import MembersCard from "@/components/room/MembersCard";
 import { useRoomContext } from "@/components/room/RoomContext";
-import { secondaryButton } from "@/components/styles";
+import { btnSecondary } from "@/components/shell/ui";
 import type { Coordination } from "@/lib/coordinate";
 import { exportRoomToExcel } from "@/lib/excel";
 import { responsesOpen } from "@/lib/stage";
@@ -68,7 +68,7 @@ export default function DeskMembers({ c }: { c: Coordination }) {
       </section>
       <MembersCard />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className={secondaryButton} onClick={() => exportRoomToExcel(data).then(() => setExcelError("")).catch(() => setExcelError("엑셀 파일을 만들지 못했어요."))}>엑셀로 다운로드</button>
+        <button type="button" className={btnSecondary} onClick={() => exportRoomToExcel(data).then(() => setExcelError("")).catch(() => setExcelError("엑셀 파일을 만들지 못했어요."))}>엑셀로 다운로드</button>
         {excelError && <p role="alert" className="text-sm text-(--f-err)">{excelError}</p>}
       </div>
     </>

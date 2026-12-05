@@ -2,12 +2,12 @@
 
 // 참여자 목록 + 이 방에서 쓸 내 이름 바꾸기 + 나가기/방 삭제
 
-import Reveal from "@/components/Reveal";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import FieldError from "@/components/FieldError";
 import { useRoomContext } from "@/components/room/RoomContext";
-import { badge, badgeTone, card, dangerButton, ghostButton, h2, input, muted, secondaryButton } from "@/components/styles";
+import { cardBox, cardHead } from "@/components/room/desk/ui";
+import { btnDanger, btnPrimary, btnSecondary, fieldHint, fieldInput, fieldLabel } from "@/components/shell/ui";
 import { deleteTrip, leaveTrip, renameMe } from "@/lib/db";
 import { useValidation } from "@/lib/validation";
 
@@ -39,48 +39,51 @@ export default function MembersCard() {
     if (await run(() => deleteTrip(supabase, data.trip.id))) router.push("/");
   };
 
+  const pill = "inline-block whitespace-nowrap rounded-lg px-2 py-[3px] text-xs font-medium leading-normal";
+
   return (
-    <Reveal as="section" className={card} aria-labelledby="members-title">
-      <h2 id="members-title" className={h2}>
-        참여자 <span className="text-base font-normal text-text-tertiary">{data.members.length}명</span>
-      </h2>
+    <section className={`${cardBox} space-y-4`} aria-label="참여자">
+      {cardHead(`참여자 ${data.members.length}명`, "이름 외의 개인정보(연락처, 계좌번호)는 받지 않아요")}
       <ul className="flex flex-wrap gap-2">
         {data.members.map((m) => (
-          <li key={m.user_id} className="flex items-center gap-1.5 rounded-full bg-surface-sunken px-3 py-1.5 text-sm">
-            <span className="font-medium">{m.display_name}</span>
-            {m.user_id === data.trip.host_id && <span className={`${badge} ${badgeTone.sky}`}>방장</span>}
-            {m.user_id === me && <span className={`${badge} ${badgeTone.gray}`}>나</span>}
-            {!confirmed && responded.has(m.user_id) && <span className={`${badge} ${badgeTone.green}`}>응답</span>}
-            {confirmed && !m.going && <span className={`${badge} ${badgeTone.gray}`}>불참</span>}
+          <li key={m.user_id} className="flex items-center gap-1.5 rounded-xl border border-(--f-line) bg-(--f-bg) py-1.5 pl-1.5 pr-3 text-sm">
+            <span className="flex size-7 items-center justify-center rounded-full bg-(--f-brand-50) text-xs font-medium text-(--f-brand)" aria-hidden>
+              {m.display_name.slice(0, 1)}
+            </span>
+            <span className="font-medium text-(--f-text)">{m.display_name}</span>
+            {m.user_id === data.trip.host_id && <span className={`${pill} bg-(--f-brand-50) text-(--f-brand)`}>방장</span>}
+            {m.user_id === me && <span className={`${pill} bg-(--f-gray) text-(--f-sub)`}>나</span>}
+            {!confirmed && responded.has(m.user_id) && <span className={`${pill} bg-(--f-ok-50) text-(--f-ok)`}>응답 완료</span>}
+            {confirmed && !m.going && <span className={`${pill} bg-(--f-gray) text-(--f-sub)`}>불참</span>}
           </li>
         ))}
       </ul>
 
       {editing ? (
-        <form noValidate onSubmit={handleRename} onChangeCapture={v.clearOnChange} className="space-y-2">
-          <label className="block space-y-1">
-            <span className="text-sm font-medium">이 방에서 쓸 내 이름</span>
-            <input {...v.field("displayName")} className={input} required maxLength={10} value={name} onChange={(e) => setName(e.target.value)} />
+        <form noValidate onSubmit={handleRename} onChangeCapture={v.clearOnChange} className="space-y-3 border-t border-(--f-line) pt-4">
+          <label className="flex flex-col gap-1.5">
+            <span className={fieldLabel}>이 방에서 쓸 내 이름</span>
+            <input {...v.field("displayName")} className={fieldInput} required maxLength={10} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <FieldError id={v.errorId("displayName")} message={v.errors.displayName} />
+          <p className={fieldHint}>10자 이내로 적어 주세요.</p>
           <div className="flex gap-2">
-            <button type="submit" className={secondaryButton}>저장</button>
-            <button type="button" className={ghostButton} onClick={() => setEditing(false)}>취소</button>
+            <button type="submit" className={btnPrimary}>저장</button>
+            <button type="button" className={btnSecondary} onClick={() => setEditing(false)}>취소</button>
           </div>
         </form>
       ) : (
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className={secondaryButton} onClick={() => { setName(mine?.display_name ?? ""); setEditing(true); }}>
+        <div className="flex flex-wrap items-center gap-2 border-t border-(--f-line) pt-4">
+          <button type="button" className={btnSecondary} onClick={() => { setName(mine?.display_name ?? ""); setEditing(true); }}>
             내 이름 바꾸기
           </button>
           {isHost ? (
-            <button type="button" className={dangerButton} onClick={handleDelete}>방 삭제</button>
+            <button type="button" className={btnDanger} onClick={handleDelete}>방 삭제</button>
           ) : (
-            <button type="button" className={dangerButton} onClick={handleLeave}>방 나가기</button>
+            <button type="button" className={btnDanger} onClick={handleLeave}>방 나가기</button>
           )}
         </div>
       )}
-      <p className={muted}>이름 외의 개인정보(연락처, 계좌번호)는 받지 않아요.</p>
-    </Reveal>
+    </section>
   );
 }
