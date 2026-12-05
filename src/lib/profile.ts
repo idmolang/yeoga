@@ -16,3 +16,9 @@ export async function requireProfile(supabase: SupabaseClient, user: User, next:
   if (!profile) redirect(`/onboarding?next=${encodeURIComponent(next)}`);
   return profile;
 }
+
+/** 미리 받아 둔 프로필이 없으면 /onboarding 으로 보낸다 (프로필을 다른 요청과 동시에 받을 때) */
+export function ensureProfile(profile: ProfileRow | null, next: string): ProfileRow {
+  if (!profile) redirect(`/onboarding?next=${encodeURIComponent(next)}`);
+  return profile;
+}

@@ -22,12 +22,14 @@ const TABLES = [
   "packing_items",
 ];
 
-export function useRoom(tripId: string) {
+/** initial: 서버가 미리 받아 둔 방 데이터 (있으면 바로 그리고, 브라우저에서 처음 불러오기를 건너뛴다) */
+export function useRoom(tripId: string, initial: RoomData | null = null) {
   const supabase = useMemo(() => createClient(), []);
-  const [data, setData] = useState<RoomData | null>(null);
+  const [data, setData] = useState<RoomData | null>(initial);
   const [error, setError] = useState("");
   const [live, setLive] = useState(false);
-  const dataRef = useRef<RoomData | null>(null);
+  const dataRef = useRef<RoomData | null>(initial);
+  const hasInitial = useRef(initial !== null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refresh = useCallback(async () => {
@@ -48,8 +50,8 @@ export function useRoom(tripId: string) {
   }, [refresh]);
 
   useEffect(() => {
-    // 처음 불러오기 (구독 콜백처럼 비동기로 상태를 바꾼다)
-    const first = setTimeout(refresh, 0);
+    // 처음 불러오기 (구독 콜백처럼 비동기로 상태를 바꾼다). 서버 데이터가 있으면 건너뛴다
+    const first = hasInitial.current ? null : setTimeout(refresh, 0);
 
     const channel = supabase.channel(`trip-${tripId}`);
     channel.on("postgres_changes", { event: "*", schema: "public", table: "trips", filter: `id=eq.${tripId}` }, scheduleRefresh);
@@ -78,13 +80,20 @@ export function useRoom(tripId: string) {
         if (ids.has(id) || old.user_id !== undefined) scheduleRefresh();
       });
     }
-    channel.subscribe((status) => setLive(status === "SUBSCRIBED"));
+    channel.subscribe((status) => {
+      setLive(status === "SUBSCRIBED");
+      // 서버에서 읽은 뒤 구독이 시작되기 전까지 바뀐 내용을 놓치지 않도록, 연결되면 한 번 조용히 다시 읽는다 (화면은 이미 보이는 상태)
+      if (status === "SUBSCRIBED" && hasInitial.current) {
+        hasInitial.current = false;
+        scheduleRefresh();
+      }
+    });
 
     const onFocus = () => scheduleRefresh();
     window.addEventListener("focus", onFocus);
 
     return () => {
-      clearTimeout(first);
+      if (first) clearTimeout(first);
       if (timer.current) clearTimeout(timer.current);
       window.removeEventListener("focus", onFocus);
       supabase.removeChannel(channel);

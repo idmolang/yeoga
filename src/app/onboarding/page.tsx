@@ -6,7 +6,7 @@ import OnboardingForm from "@/components/OnboardingForm";
 
 import { avatarOf, nicknameOf, safeNext } from "@/lib/auth";
 import { getProfile } from "@/lib/profile";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "처음 설정" };
 
@@ -14,10 +14,9 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/onboa
   const params = await searchParams;
   const next = safeNext(typeof params.next === "string" ? params.next : null);
 
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  const user = data.user;
+  const user = await getUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(`/onboarding?next=${encodeURIComponent(next)}`)}`);
+  const supabase = await createClient();
   if (await getProfile(supabase, user.id)) redirect(next);
 
   return <OnboardingForm userId={user.id} defaultName={nicknameOf(user)} avatarUrl={avatarOf(user)} next={next} />;

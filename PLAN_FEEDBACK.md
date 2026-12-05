@@ -144,7 +144,7 @@ E를 F보다 먼저 하는 이유: 집계 결과를 AI 입력에 넣기 때문�
 - `POST /api/route` (로그인 + 방 참여자만)
   - 입력: `{ tripId, from: "서울특별시", to: "부산", mode: "car" | "transit" }`
   - 출력: `{ from, to, mode, distanceKm, durationMin | null, source: "cache" | "kakao" | "straight", fetchedAt }`
-  - 순서: 참여자 확인 → `route_cache` 조회 → 없으면 `places`에서 좌표(없으면 카카오 장소 검색 후 저장) → 카카오 길찾기 → 저장. 카카오 실패 시 `durationMin: null`, 직선 거리만.
+  - 순서: 참여자 확인(로그인 사용자 세션으로 `trips` 조회) → `route_cache` 조회 → 없으면 `places`에서 좌표(없으면 카카오 장소 검색 후 저장) → 카카오 길찾기 → 비밀 키 클라이언트로 `save_route` 저장. 카카오 실패 시 `durationMin: null`, 직선 거리만.
 - `POST /api/route/batch`(선택): 카드 하나에 여행지 3곳을 한 번에. 입력 `{ tripId, from, to: string[] }`.
 - 키는 `KAKAO_REST_API_KEY`(서버 전용). 브라우저에는 지도 SDK를 넣지 않는다(지도 그림이 필요하지 않음 → JS 0KB 추가).
 
@@ -260,6 +260,7 @@ E를 F보다 먼저 하는 이유: 집계 결과를 AI 입력에 넣기 때문�
 ### 새 API 라우트
 - `POST /api/recommend` (로그인 + 방 참여자)
   - 입력: `{ tripId, force?: boolean }` (조건은 서버가 DB에서 직접 계산. 브라우저가 보낸 조건을 믿지 않음)
+  - 순서: `getUser()` → 사용자 세션으로 방 데이터 조회(보이면 참여자) → 저장된 같은 `input_hash` 결과가 있으면 반환 → 비밀 키 클라이언트로 `claim_ai_call` → Gemini → 검증 → 비밀 키 클라이언트로 `save_ai_recommendation`.
   - 출력 성공: `{ status: "ok", source: "cache" | "ai", items: [{ name, reasons[], estCostMin, estCostMax, fromCandidates }], createdAt, remainingToday }`
   - 출력 실패: `{ status: "limit_room" | "limit_service" | "error", fallback: [기존 규칙 추천], lastResult?: {...} }` (HTTP 200, 화면이 상태별 문구를 고름)
 - `GET /api/recommend?tripId=` : 저장된 마지막 결과만(호출 없음). 카드가 처음 열릴 때 사용.
@@ -271,43 +272,16 @@ E를 F보다 먼저 하는 이유: 집계 결과를 AI 입력에 넣기 때문�
 > 원칙: `create ... if not exists` / `add column if not exists` / `create or replace`만 쓴다. 기존 데이터를 지우거나 바꾸는 문장(`delete`, `update`, `drop table`, `truncate`, `alter ... type`)은 없다. 정책 교체를 위한 `drop policy if exists`는 **새로 만드는 표의 정책**에만 쓴다.
 > 실행 뒤 각 묶음 아래 확인용 `select`를 돌린다. 구현 때 `supabase/migrations/`에도 같은 파일을 남긴다.
 
-### 묶음 A — 메인 요약 함수
+> **결정 (2026-12-05): 공용 데이터는 서버만 쓴다.** AI 결과(`ai_recommendations`), 호출 기록(`ai_calls`), 여행지 좌표(`places`), 경로(`route_cache`)를 쓰는 함수 `save_route`, `save_ai_recommendation`, `claim_ai_call`은 `anon`·`authenticated` 실행 권한을 막고, 서버 라우트에서 서버 전용 환경변수 `SUPABASE_SECRET_KEY`(`NEXT_PUBLIC_` 없음, 서버 코드에서만 import)로 만든 클라이언트로만 부른다. 이 키는 `service_role` 권한이다.
+> 비밀 키로 부르면 `auth.uid()`가 비어 있어 함수 안의 `is_member(p_trip)`가 항상 실패한다. 그래서 **참여자 확인은 서버 라우트가 먼저** 한다: 로그인 사용자의 세션 클라이언트(`getUser()`로 확인)로 `trips`를 `id`로 조회해 행이 보이면 참여자(RLS가 참여한 방만 보여 줌). 확인을 통과한 뒤에만 비밀 키 클라이언트로 함수를 부른다. 함수 안에서는 참여자 확인을 빼고, 방이 실제로 있는지와 값 범위만 검사한다.
+> 비밀 키 클라이언트는 `src/lib/supabase/admin.ts` 한 곳에서만 만들고, 그 파일 맨 위에 `import "server-only"`를 둬서 브라우저 코드에 섞이면 빌드가 실패하게 한다. 읽기(`select`)는 지금처럼 로그인 사용자 세션으로 RLS를 거친다.
 
-```sql
--- 내가 참여한 방마다 메인 화면에 필요한 숫자만 돌려준다 (12개 테이블 전체 조회 대신)
-create or replace function public.my_attention()
-returns table (
-  trip_id uuid,
-  status text,
-  response_deadline date,
-  start_date date,
-  end_date date,
-  member_count int,
-  response_count int,
-  i_responded boolean,
-  i_am_host boolean,
-  open_todos_mine int
-)
-language sql stable security definer set search_path = public as $$
-  select t.id, t.status, t.response_deadline, t.start_date, t.end_date,
-    (select count(*) from members m where m.trip_id = t.id and not m.withdrawn)::int,
-    (select count(*) from responses r where r.trip_id = t.id)::int,
-    exists (select 1 from responses r where r.trip_id = t.id and r.user_id = auth.uid()),
-    t.host_id = auth.uid(),
-    0 -- 구현 때 attention.ts 의 실제 분류 기준에 맞춰 채운다 (todos 담당 등)
-  from trips t
-  where exists (select 1 from members m where m.trip_id = t.id and m.user_id = auth.uid() and not m.withdrawn);
-$$;
-revoke execute on function public.my_attention() from public, anon;
-grant execute on function public.my_attention() to authenticated;
-```
-확인:
-```sql
-select proname, prosecdef from pg_proc where proname = 'my_attention';
--- 로그인 사용자로만 의미 있음. SQL Editor 에서는 auth.uid() 가 null 이라 0행이 정상
-select count(*) from public.my_attention();
-```
-(구현 전에 `attention.ts`의 `classify`가 쓰는 필드를 전부 확인해 열을 확정한다.)
+### 묶음 A — 메인 요약 함수 (구현됨: `supabase/batch_a.sql`)
+
+- `my_attention()`: 내가 참여한 방마다 참여자 `[{user_id, display_name}]`, 응답 `[{user_id, available_dates}]`, 할 일 완료·전체 개수를 돌려준다.
+- **security invoker**(부른 사람 권한)라 RLS를 우회하지 않는다. 로그인 사용자가 참여한 방만 나온다.
+- 실행 권한은 `authenticated`만. 확인 select는 파일 맨 아래.
+- 앱은 함수가 없으면 예전 방식(방마다 전체 조회)으로 동작한다.
 
 ### 묶음 D — 출발 지역, 장소 좌표, 경로 캐시
 
@@ -351,13 +325,15 @@ alter table public.route_cache enable row level security;
 drop policy if exists "route_cache: 로그인 사용자 읽기" on public.route_cache;
 create policy "route_cache: 로그인 사용자 읽기" on public.route_cache for select to authenticated using (true);
 
--- 5) 서버 라우트가 결과를 저장하는 함수 (방 참여자만, 값 범위 검사)
+-- 5) 서버 라우트(비밀 키)만 부르는 저장 함수. 참여자 확인은 라우트가 먼저 했다.
+--    places·route_cache 는 모든 방이 같이 쓰는 표라 값 범위를 여기서 한 번 더 검사한다.
 create or replace function public.save_route(
-  p_trip uuid, p_place text, p_lat double precision, p_lng double precision,
+  p_place text, p_lat double precision, p_lng double precision,
   p_from text, p_mode text, p_distance int, p_duration int
 ) returns void language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_member(p_trip) then raise exception 'not a member'; end if;
+  if p_distance is not null and (p_distance < 0 or p_distance > 2000000) then raise exception 'bad distance'; end if;
+  if p_duration is not null and (p_duration < 0 or p_duration > 172800) then raise exception 'bad duration'; end if;
   insert into places (name, lat, lng) values (p_place, p_lat, p_lng)
     on conflict (name) do nothing;
   insert into route_cache (from_region, to_place, mode, distance_m, duration_s)
@@ -365,8 +341,8 @@ begin
     on conflict (from_region, to_place, mode)
     do update set distance_m = excluded.distance_m, duration_s = excluded.duration_s, fetched_at = now();
 end $$;
-revoke execute on function public.save_route(uuid, text, double precision, double precision, text, text, int, int) from public, anon;
-grant execute on function public.save_route(uuid, text, double precision, double precision, text, text, int, int) to authenticated;
+revoke execute on function public.save_route(text, double precision, double precision, text, text, int, int) from public, anon, authenticated;
+grant execute on function public.save_route(text, double precision, double precision, text, text, int, int) to service_role;
 ```
 확인:
 ```sql
@@ -375,6 +351,9 @@ select column_name, data_type from information_schema.columns
 select tablename, rowsecurity from pg_tables where schemaname = 'public' and tablename in ('places', 'route_cache');
 select tablename, policyname, cmd from pg_policies where tablename in ('places', 'route_cache');
 select count(*) from public.members where depart_region is not null;  -- 처음엔 0
+-- save_route: authenticated false, service_role true 여야 한다
+select has_function_privilege('authenticated', 'public.save_route(text, double precision, double precision, text, text, int, int)', 'execute') as authenticated_can_run,
+       has_function_privilege('service_role', 'public.save_route(text, double precision, double precision, text, text, int, int)', 'execute') as service_role_can_run;
 ```
 
 ### 묶음 E — 여행지 집계
@@ -441,7 +420,8 @@ create or replace function public.claim_ai_call(p_trip uuid, p_service_daily_lim
 returns boolean language plpgsql security definer set search_path = public as $$
 declare v_today int; v_total int; v_service int;
 begin
-  if not public.is_member(p_trip) then raise exception 'not a member'; end if;
+  -- 비밀 키로만 불린다. 참여자 확인은 서버 라우트가 로그인 사용자 기준으로 먼저 했다.
+  if not exists (select 1 from trips where id = p_trip) then raise exception 'no trip'; end if;
   perform pg_advisory_xact_lock(hashtext(p_trip::text));
   select count(*) filter (where called_at >= now() - interval '1 day'), count(*)
     into v_today, v_total from ai_calls where trip_id = p_trip;
@@ -457,26 +437,46 @@ end $$;
 create or replace function public.save_ai_recommendation(p_trip uuid, p_hash text, p_model text, p_result jsonb)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_member(p_trip) then raise exception 'not a member'; end if;
+  -- 비밀 키로만 불린다. 참여자 확인·결과 검증은 서버 라우트가 먼저 했다.
+  if not exists (select 1 from trips where id = p_trip) then raise exception 'no trip'; end if;
   insert into ai_recommendations (trip_id, input_hash, model, result)
     values (p_trip, p_hash, p_model, p_result)
     on conflict (trip_id, input_hash) do update set result = excluded.result, model = excluded.model, created_at = now();
 end $$;
 
-revoke execute on function public.claim_ai_call(uuid, int) from public, anon;
-revoke execute on function public.save_ai_recommendation(uuid, text, text, jsonb) from public, anon;
-grant execute on function public.claim_ai_call(uuid, int) to authenticated;
-grant execute on function public.save_ai_recommendation(uuid, text, text, jsonb) to authenticated;
+revoke execute on function public.claim_ai_call(uuid, int) from public, anon, authenticated;
+revoke execute on function public.save_ai_recommendation(uuid, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.claim_ai_call(uuid, int) to service_role;
+grant execute on function public.save_ai_recommendation(uuid, text, text, jsonb) to service_role;
+
+-- ai_calls 90일 보관: 매일 03:17(UTC) 90일 지난 호출 기록을 자동 삭제 (Supabase pg_cron)
+-- pg_cron 은 대시보드 Integrations > Cron 에서 켜거나 아래 문장으로 켠다.
+create extension if not exists pg_cron with schema pg_catalog;
+select cron.schedule(
+  'ai-calls-90d',            -- 같은 이름으로 다시 실행하면 기존 작업을 덮어쓴다
+  '17 3 * * *',
+  $$delete from public.ai_calls where called_at < now() - interval '90 days'$$
+);
 ```
+(이 `delete`는 기존 데이터를 바꾸는 문장이 아니라 처리방침의 "90일 보관"을 지키기 위한 예약 작업이다. 만든 첫날에는 지울 행이 없다.)
 확인:
 ```sql
 select tablename, rowsecurity from pg_tables where schemaname = 'public' and tablename in ('ai_recommendations', 'ai_calls');
 select tablename, policyname, cmd from pg_policies where tablename in ('ai_recommendations', 'ai_calls');
 select proname, prosecdef from pg_proc where proname in ('claim_ai_call', 'save_ai_recommendation');
 select count(*) from public.ai_calls where called_at > now() - interval '1 day';
+-- 저장 함수: authenticated false, service_role true 여야 한다
+select p.proname,
+       has_function_privilege('authenticated', p.oid, 'execute') as authenticated_can_run,
+       has_function_privilege('service_role', p.oid, 'execute') as service_role_can_run
+from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('claim_ai_call', 'save_ai_recommendation', 'save_route');
+-- 90일 삭제 예약 작업이 있는지, 최근 실행 결과
+select jobid, jobname, schedule, command, active from cron.job where jobname = 'ai-calls-90d';
+select status, return_message, start_time from cron.job_run_details
+  where jobid = (select jobid from cron.job where jobname = 'ai-calls-90d') order by start_time desc limit 5;
 ```
 
-남는 위험(알고 넘어갈 것): 서비스 키(service_role)를 쓰지 않으려고 저장 함수를 `authenticated`에 열었다. 그래서 방 참여자가 API를 거치지 않고 함수를 직접 불러 **자기 방의** 추천 결과·경로 캐시에 엉터리 값을 넣을 수 있다. 다른 방에는 영향이 없고(`route_cache`는 공용이라 값 범위 검사만 있음), 원하면 구현 때 서버 전용 `SUPABASE_SECRET_KEY`로 바꿔 이 함수들을 `authenticated`에서 막을 수 있다. 어느 쪽으로 할지 승인 때 정해 주세요.
+공용 데이터 위험과 결정: `places`·`route_cache`는 **모든 방이 같이 쓰는 표**다. 저장 함수를 `authenticated`에 열어 두면 어떤 참여자든 API를 거치지 않고 함수를 직접 불러 엉터리 좌표·소요 시간을 넣을 수 있고, 그 값이 **다른 방의 거리·소요 시간 표시에도 그대로 퍼진다.** `ai_recommendations`·`ai_calls`도 직접 부르면 방 한도 기록을 조작할 수 있다. 그래서 위 "결정"대로 `save_route`, `save_ai_recommendation`, `claim_ai_call`은 `authenticated` 실행 권한을 막고(`service_role`만), 서버 라우트가 로그인 사용자 기준으로 참여자를 확인한 뒤 `SUPABASE_SECRET_KEY` 클라이언트로만 부른다.
 
 ---
 
@@ -501,7 +501,7 @@ select count(*) from public.ai_calls where called_at > now() - interval '1 day';
 | `GEMINI_DAILY_LIMIT` | AI Studio에서 확인한 RPD |
 | `KASI_SERVICE_KEY` | 공공데이터포털 인증키(Decoding 값) |
 | `KAKAO_REST_API_KEY` | 카카오 장소 검색·자동차 길찾기·대중교통 |
-| (선택) `SUPABASE_SECRET_KEY` | 위 "남는 위험"을 막기로 하면 |
+| `SUPABASE_SECRET_KEY` | 공용 데이터(AI 결과·호출 기록·여행지 좌표·경로) 저장 함수를 서버 라우트에서만 부를 때. 묶음 D부터 사용(A·B·C에서는 쓰지 않음) |
 
 ---
 
@@ -513,7 +513,7 @@ select count(*) from public.ai_calls where called_at > now() - interval '1 day';
 3. **AI 추천(Google Gemini API)**: 보내는 정보(여행 시기, 예산 구간, 스타일 집계, 후보 여행지와 득표, 출발 지역별 인원, 인기 여행지 집계)와 보내지 않는 정보(이름·이메일·사용자 ID·방 이름 등). 무료 등급 이용으로 **Google이 보낸 내용을 서비스 개선에 사용할 수 있음**을 명시. 추천 결과는 여행방에 저장, 방 삭제 시 함께 삭제.
 4. **처리 위탁·국외 이전 추가**: Google LLC(미국, Gemini API — 위 3번 항목), 주식회사 카카오(국내, 여행지 이름·시·도 대표 좌표로 경로 조회, 개인정보 없음), 한국천문연구원(공휴일 조회, 개인정보 없음). 국외 이전 표에 이전 국가·일시(추천 요청 시)·방법(HTTPS)·보유 기간(Google 정책)·거부 방법(AI 추천을 누르지 않으면 이전 없음).
 5. **통계(집계) 데이터**: 확정된 여행의 여행지·시기를 개인·여행방을 알아볼 수 없는 건수로 집계해 추천·안내에 사용, 최소 건수 미만은 표시하지 않음.
-6. 호출 기록: AI 추천 호출 시각·여행방 기준 횟수만 기록(한도 관리), 사용자 식별 정보 없음, 보유 기간(예: 90일).
+6. 호출 기록: AI 추천 호출 시각·여행방 기준 횟수만 기록(한도 관리), 사용자 식별 정보 없음, **90일 보관 후 매일 자동 삭제**(DB 예약 작업 `ai-calls-90d`). 예약 작업을 켜지 못하면 문구를 "여행방 삭제 시 함께 삭제"로 바꾼다(`ai_calls`는 방 삭제 시 cascade로 지워짐).
 7. 시행일·변경 이력.
 
 이용약관 (없다면 새로 게시, 있다면 개정)
@@ -548,7 +548,7 @@ select count(*) from public.ai_calls where called_at > now() - interval '1 day';
 10. Google AI Studio(aistudio.google.com) → Get API key → 새 프로젝트로 키 생성(결제 연결하지 않음 = 무료 등급).
 11. `https://aistudio.google.com/rate-limit`에서 쓸 모델의 RPM·RPD 확인 → 알려 주기.
 12. `.env.local`·Vercel에 `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_DAILY_LIMIT` 등록.
-13. "남는 위험" 처리 방식 결정(현재 안 유지 / 서버 secret 키 사용). secret 키면 Supabase > API Keys에서 발급해 `SUPABASE_SECRET_KEY` 등록.
+13. (묶음 D 전) Supabase > Project Settings > API Keys에서 **secret 키** 발급 → `.env.local`·Vercel에 `SUPABASE_SECRET_KEY`로 등록(`NEXT_PUBLIC_` 붙이지 않기). 묶음 F SQL 실행 전 Integrations > Cron에서 pg_cron 켜기(SQL의 `create extension`으로도 됨).
 14. 묶음 F SQL 실행 → 확인 select.
 15. 처리방침·약관 개정안(아래 묶음 G) 검토·승인 → D·F 배포 전 게시.
 

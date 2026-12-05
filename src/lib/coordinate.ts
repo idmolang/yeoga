@@ -2,7 +2,7 @@
 // 화면(대시보드·확정 폼)과 엑셀이 모두 이 결과 하나를 쓴다.
 
 import { addDays, dateRange, diffDays } from "@/lib/date";
-import type { DepartSlot, RoomData } from "@/types/db";
+import type { DepartSlot, ResponseRow, RoomData, TripRow } from "@/types/db";
 import { LABELS, type Style } from "@/types/trip";
 
 export interface DayAvailability {
@@ -52,26 +52,42 @@ function toPeriod(run: DayAvailability[], responders: string[]): Period {
   };
 }
 
+type DateResponse = Pick<ResponseRow, "user_id" | "available_dates">;
+
+/** 여행 후보 기간의 날마다 가능한·불가능한 사람 */
+function dayAvailability(trip: Pick<TripRow, "window_start" | "window_end">, responses: DateResponse[]): DayAvailability[] {
+  const responders = responses.map((r) => r.user_id);
+  return dateRange(trip.window_start, trip.window_end).map((date) => {
+    const available = responses.filter((r) => r.available_dates.includes(date)).map((r) => r.user_id);
+    return { date, available, unavailable: responders.filter((u) => !available.includes(u)) };
+  });
+}
+
+/** 전원 가능한 2일 이상 연속 구간: 긴 순 → 빠른 순, 최대 3개 */
+function fullPeriods(days: DayAvailability[], responders: string[]): Period[] {
+  const n = responders.length;
+  return n === 0
+    ? []
+    : runs(days, (d) => d.available.length === n)
+        .filter((r) => r.length >= 2)
+        .sort(byLengthThenDate)
+        .slice(0, 3)
+        .map((r) => toPeriod(r, responders));
+}
+
+/** 메인 화면용: 방 전체 데이터 없이 날짜 응답만으로 "모두 되는 날" 구간을 구한다 */
+export function commonPeriods(trip: Pick<TripRow, "window_start" | "window_end">, responses: DateResponse[]): Period[] {
+  return fullPeriods(dayAvailability(trip, responses), responses.map((r) => r.user_id));
+}
+
 export function coordinate(data: RoomData) {
   const { trip, responses, options, votes } = data;
   const responders = responses.map((r) => r.user_id);
   const n = responders.length;
 
   // ── 날짜 ──
-  const days: DayAvailability[] = dateRange(trip.window_start, trip.window_end).map((date) => {
-    const available = responses.filter((r) => r.available_dates.includes(date)).map((r) => r.user_id);
-    return { date, available, unavailable: responders.filter((u) => !available.includes(u)) };
-  });
-
-  // 전원 가능한 2일 이상 연속 구간: 긴 순 → 빠른 순, 최대 3개
-  const periods =
-    n === 0
-      ? []
-      : runs(days, (d) => d.available.length === n)
-          .filter((r) => r.length >= 2)
-          .sort(byLengthThenDate)
-          .slice(0, 3)
-          .map((r) => toPeriod(r, responders));
+  const days = dayAvailability(trip, responses);
+  const periods = fullPeriods(days, responders);
 
   // 없으면 차선: 가능 인원 기준을 한 명씩 낮추며 2일 이상 연속 구간을 찾는다 (빠지는 사람 표시)
   let fallback: Period | null = null;

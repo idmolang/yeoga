@@ -9,10 +9,11 @@ import { RoomContext, type Room } from "@/components/room/RoomContext";
 import StateNotice from "@/components/shell/StateNotice";
 import { btnPrimary, LinkButton } from "@/components/shell/ui";
 import { errorMessage } from "@/lib/db";
+import type { RoomData } from "@/types/db";
 import { useRoom } from "./useRoom";
 
-export default function TripRoom({ tripId, me, created }: { tripId: string; me: string; created: boolean }) {
-  const { supabase, data, error, refresh } = useRoom(tripId);
+export default function TripRoom({ tripId, me, created, initial = null }: { tripId: string; me: string; created: boolean; initial?: RoomData | null }) {
+  const { supabase, data, error, refresh } = useRoom(tripId, initial);
   const [actionError, setActionError] = useState("");
   const [showInvite, setShowInvite] = useState(created);
 

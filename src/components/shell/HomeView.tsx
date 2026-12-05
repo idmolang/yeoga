@@ -22,8 +22,8 @@ function Group({ icon, title, children }: { icon: FigmaIconName; title: string; 
 }
 
 function TripCard({ item, children }: { item: AttentionItem; children: React.ReactNode }) {
-  const { trip, data } = item;
-  const stage = listStage(trip, data.responses.length);
+  const { trip } = item;
+  const stage = listStage(trip, item.responseCount);
   return (
     <article className={whiteCard}>
       <div className="flex items-center gap-2.5">

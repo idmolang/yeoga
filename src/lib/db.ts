@@ -85,10 +85,25 @@ export async function joinTrip(db: DB, code: string, displayName: string) {
 // ───────── 여행방 전체 데이터 ─────────
 
 export async function loadRoom(db: DB, tripId: string): Promise<RoomData> {
+  return loadRoomTables(db, tripId, db.from("trips").select("*").eq("id", tripId).single());
+}
+
+/**
+ * 초대 코드로 방 전체를 읽는다 (서버에서 방 미리보기와 동시에 부르기 위해).
+ * 참여자가 아니면 RLS 때문에 trips 행이 안 보이므로 null.
+ */
+export async function loadRoomByCode(db: DB, code: string): Promise<RoomData | null> {
+  const found = await db.from("trips").select("*").eq("invite_code", code).maybeSingle();
+  const trip = check(found) as TripRow | null;
+  if (!trip) return null;
+  return loadRoomTables(db, trip.id, Promise.resolve(found));
+}
+
+async function loadRoomTables(db: DB, tripId: string, tripQuery: PromiseLike<{ data: unknown; error: unknown }>): Promise<RoomData> {
   const byTrip = (table: string) => db.from(table).select("*").eq("trip_id", tripId);
   const [trip, members, responses, options, votes, todos, slots, comments, likes, expenses, settlements, packing] =
     await Promise.all([
-      db.from("trips").select("*").eq("id", tripId).single(),
+      tripQuery,
       byTrip("members").order("joined_at"),
       byTrip("responses").order("updated_at"),
       byTrip("destination_options").order("created_at"),

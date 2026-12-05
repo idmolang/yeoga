@@ -25,8 +25,9 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // 이 호출이 필요할 때 토큰을 갱신한다 (결과는 쓰지 않음)
-  await supabase.auth.getUser();
+  // 토큰이 만료됐으면 여기서 갱신해 쿠키에 쓴다 (결과는 쓰지 않음).
+  // getClaims 는 서명 키가 비대칭이면 서버 안에서 검증해 Auth 서버 왕복이 없다. 진짜 로그인 확인은 화면의 getUser 가 한 번 한다.
+  await supabase.auth.getClaims();
   return response;
 }
 
