@@ -6,7 +6,7 @@
 import { useState, type FormEvent } from "react";
 import FieldError from "@/components/FieldError";
 import { useRoomContext } from "@/components/room/RoomContext";
-import { card, fieldLabel, ghostButton, input, muted, primaryButton, secondaryButton } from "@/components/styles";
+import { btnPrimary, btnSecondary, fieldInput, fieldLabel } from "@/components/shell/ui";
 import { deleteRow, insertRows, updateRow, updateTrip } from "@/lib/db";
 import { relayout } from "@/lib/schedule";
 import { useValidation } from "@/lib/validation";
@@ -45,9 +45,9 @@ export default function ScheduleTimeEditor() {
   if (!open) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className={muted}>{summary}</p>
+        <p className="text-sm text-(--f-sub)">{summary}</p>
         {isHost && (
-          <button type="button" className={ghostButton} onClick={() => { setDepart(trip.depart_time ?? ""); setBack(trip.return_time ?? ""); setOpen(true); }}>
+          <button type="button" className={btnSecondary} onClick={() => { setDepart(trip.depart_time ?? ""); setBack(trip.return_time ?? ""); setOpen(true); }}>
             시간 바꾸기
           </button>
         )}
@@ -56,24 +56,24 @@ export default function ScheduleTimeEditor() {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-label="출발·귀가 시간 바꾸기">
+    <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className="space-y-4" aria-label="출발·귀가 시간 바꾸기">
       <div className="grid grid-cols-2 gap-3">
-        <label className="block space-y-1">
+        <label className="flex flex-col gap-1.5">
           <span className={fieldLabel}>출발 시간</span>
-          <input type="time" name="departTime" className={input} value={depart} onChange={(e) => setDepart(e.target.value)} />
+          <input type="time" name="departTime" className={fieldInput} value={depart} onChange={(e) => setDepart(e.target.value)} />
         </label>
         <div className="space-y-1">
-          <label className="block space-y-1">
+          <label className="flex flex-col gap-1.5">
             <span className={fieldLabel}>귀가 시간</span>
-            <input {...v.field("returnTime")} type="time" className={input} value={back} onChange={(e) => setBack(e.target.value)} />
+            <input {...v.field("returnTime")} type="time" className={fieldInput} value={back} onChange={(e) => setBack(e.target.value)} />
           </label>
           <FieldError id={v.errorId("returnTime")} message={v.errors.returnTime} />
         </div>
       </div>
-      <p className={muted}>비우면 첫날 오전 출발, 마지막 날 저녁 귀가로 잡아요. 출발 전·귀가 후 슬롯은 정리돼요.</p>
+      <p className="text-sm text-(--f-sub)">비우면 첫날 오전 출발, 마지막 날 저녁 귀가로 잡아요. 출발 전·귀가 후 슬롯은 정리돼요.</p>
       <div className="flex gap-2">
-        <button type="submit" className={`flex-1 ${primaryButton}`}>바꾸기</button>
-        <button type="button" className={secondaryButton} onClick={() => setOpen(false)}>취소</button>
+        <button type="submit" className={`flex-1 ${btnPrimary}`}>바꾸기</button>
+        <button type="button" className={btnSecondary} onClick={() => setOpen(false)}>취소</button>
       </div>
     </form>
   );

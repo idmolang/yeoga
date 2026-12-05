@@ -8,7 +8,7 @@ import { KIND_LABEL, type BookingKind } from "@/data/booking-sites";
 import { bookingLinks, kindsFor } from "@/lib/booking";
 
 const linkClass =
-  "inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-semibold transition-colors duration-(--dur-fast) hover:border-brand-500 hover:text-brand-text focus-visible:outline-2 focus-visible:outline-brand-500";
+  "inline-flex items-center gap-1 rounded-full border border-(--f-line) bg-(--f-card) px-3 py-1.5 text-sm font-medium text-(--f-text) transition-colors hover:border-(--f-brand) hover:text-(--f-brand) focus-visible:outline-2 focus-visible:outline-(--f-brand)";
 
 /** kinds 를 주면 그 종류만 (할 일 옆), 안 주면 여행에 맞는 전체 (일정 탭) */
 export default function BookingLinks({ kinds, compact }: { kinds?: BookingKind[]; compact?: boolean }) {

@@ -4,7 +4,7 @@
 // 이름 바꾸기·방 나가기는 MembersCard(새 부품 모양)를 표 아래에 둔다.
 
 import { useState } from "react";
-import { cardBox, PageTitle } from "@/components/room/desk/ui";
+import { cardBox, PageTitle, pill } from "@/components/room/desk/ui";
 import MembersCard from "@/components/room/MembersCard";
 import { useRoomContext } from "@/components/room/RoomContext";
 import { btnSecondary } from "@/components/shell/ui";
@@ -18,7 +18,6 @@ const stamp = (iso: string) => {
   return `${d.getMonth() + 1}월 ${d.getDate()}일 ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-const pill = "inline-block whitespace-nowrap rounded-lg px-2 py-[3px] text-xs font-medium leading-normal";
 
 export default function DeskMembers({ c }: { c: Coordination }) {
   const { data } = useRoomContext();

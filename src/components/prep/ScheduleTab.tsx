@@ -8,9 +8,9 @@ import { useState, type FormEvent } from "react";
 import FieldError from "@/components/FieldError";
 import AddPanel from "@/components/AddPanel";
 import ScheduleTimeEditor from "@/components/prep/ScheduleTimeEditor";
-import { AddButton, PageTitle, tableCard, tableHead, tight } from "@/components/room/desk/ui";
+import { AddButton, choiceBox, PageTitle, pill, pillTone, tableCard, tableHead, tight, TrashButton } from "@/components/room/desk/ui";
 import { useRoomContext } from "@/components/room/RoomContext";
-import { badge, badgeTone, card, deleteButton, fieldLabel, input, primaryButton, secondaryButton, dangerButton } from "@/components/styles";
+import { btnDanger, btnPrimary, btnSecondary, fieldArea, fieldInput, fieldLabel } from "@/components/shell/ui";
 import { dateRange, formatKDate, weekdayLabel } from "@/lib/date";
 import { deleteRow, deleteWhere, insertRow, updateRow } from "@/lib/db";
 import { BOOKING_DAYS_BEFORE, bookingTodoTitle, deadline } from "@/lib/generate";
@@ -99,7 +99,7 @@ export default function ScheduleTab() {
       {days.map((date, i) => {
         const dayItems = items.filter((s) => s.date === date);
         return (
-          <div key={date} className={`${tableCard} schedule-day`}>
+          <div key={date} className={tableCard}>
             <h3 className="flex h-11 items-center text-base font-bold">{i + 1}일차 · {tight(formatKDate(date))}</h3>
             <div className={tableHead}>
               <span className="lg:w-24">시간</span>
@@ -127,9 +127,9 @@ export default function ScheduleTab() {
                       )}
                       {s.memo && <span className="block text-xs text-(--f-mute)">{s.memo}</span>}
                       <span className="mt-0.5 flex flex-wrap gap-1.5 empty:hidden">
-                        {s.needs_booking && <span className={`${badge} ${badgeTone.amber}`}>예약</span>}
-                        {s.cost > 0 && <span className={`${badge} ${badgeTone.gray}`}>{won(s.cost)}</span>}
-                        {slotComments.length > 0 && <span className={`${badge} ${badgeTone.sky}`}>의견 {slotComments.length}</span>}
+                        {s.needs_booking && <span className={`${pill} ${pillTone.brand}`}>예약</span>}
+                        {s.cost > 0 && <span className={`${pill} ${pillTone.gray}`}>{won(s.cost)}</span>}
+                        {slotComments.length > 0 && <span className={`${pill} ${pillTone.gray}`}>의견 {slotComments.length}</span>}
                       </span>
                     </button>
                     <button
@@ -215,50 +215,50 @@ function SlotForm({
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-label={initial ? "일정 수정" : "일정 추가"}>
+    <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className="space-y-4" aria-label={initial ? "일정 수정" : "일정 추가"}>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <label className="block space-y-1">
+          <label className="flex flex-col gap-1.5">
             <span className={fieldLabel}>날짜</span>
-            <input {...v.field("date")} type="date" className={input} required min={trip.start_date!} max={trip.end_date!} value={form.date} onChange={(e) => set("date", e.target.value)} />
+            <input {...v.field("date")} type="date" className={fieldInput} required min={trip.start_date!} max={trip.end_date!} value={form.date} onChange={(e) => set("date", e.target.value)} />
           </label>
           <FieldError id={v.errorId("date")} message={v.errors.date} />
         </div>
-        <label className="block space-y-1">
+        <label className="flex flex-col gap-1.5">
           <span className={fieldLabel}>시간 (선택)</span>
-          <input type="time" name="time" className={input} value={form.time} onChange={(e) => set("time", e.target.value)} />
+          <input type="time" name="time" className={fieldInput} value={form.time} onChange={(e) => set("time", e.target.value)} />
         </label>
       </div>
       <div className="space-y-1">
-        <label className="block space-y-1">
+        <label className="flex flex-col gap-1.5">
           <span className={fieldLabel}>장소</span>
-          <input {...v.field("place")} className={input} required maxLength={50} placeholder="예: 해운대 해수욕장" value={form.place} onChange={(e) => set("place", e.target.value)} />
+          <input {...v.field("place")} className={fieldInput} required maxLength={50} placeholder="예: 해운대 해수욕장" value={form.place} onChange={(e) => set("place", e.target.value)} />
         </label>
         <FieldError id={v.errorId("place")} message={v.errors.place} />
       </div>
-      <label className="block space-y-1">
+      <label className="flex flex-col gap-1.5">
         <span className={fieldLabel}>할 일 (선택)</span>
-        <input name="activity" className={input} maxLength={100} placeholder="예: 바다 산책, 점심" value={form.activity} onChange={(e) => set("activity", e.target.value)} />
+        <input name="activity" className={fieldInput} maxLength={100} placeholder="예: 바다 산책, 점심" value={form.activity} onChange={(e) => set("activity", e.target.value)} />
       </label>
       <div className="space-y-1">
-        <label className="block space-y-1">
+        <label className="flex flex-col gap-1.5">
           <span className={fieldLabel}>예상 비용 (원, 선택)</span>
-          <input {...v.field("cost")} type="number" inputMode="numeric" className={input} min={0} step={1} placeholder="0" value={form.cost} onChange={(e) => set("cost", e.target.value)} />
+          <input {...v.field("cost")} type="number" inputMode="numeric" className={fieldInput} min={0} step={1} placeholder="0" value={form.cost} onChange={(e) => set("cost", e.target.value)} />
         </label>
         <FieldError id={v.errorId("cost")} message={v.errors.cost} />
       </div>
-      <label className="flex items-center gap-2">
+      <label className={choiceBox}>
         <input type="checkbox" name="needsBooking" checked={form.needsBooking} onChange={(e) => set("needsBooking", e.target.checked)} />
-        예약 필요 <span className="text-xs text-text-tertiary">(할 일에 &quot;예약하기&quot; 자동 추가)</span>
+        예약 필요 <span className="text-xs text-(--f-mute)">(할 일에 &quot;예약하기&quot; 자동 추가)</span>
       </label>
-      <label className="block space-y-1">
+      <label className="flex flex-col gap-1.5">
         <span className={fieldLabel}>메모 (선택)</span>
-        <textarea name="memo" className={input} rows={2} maxLength={300} value={form.memo} onChange={(e) => set("memo", e.target.value)} />
+        <textarea name="memo" className={fieldArea} rows={2} maxLength={300} value={form.memo} onChange={(e) => set("memo", e.target.value)} />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className={`flex-1 ${primaryButton}`}>저장</button>
-        <button type="button" onClick={onCancel} className={secondaryButton}>취소</button>
-        {onDelete && <button type="button" onClick={onDelete} className={dangerButton}>삭제</button>}
+        <button type="submit" disabled={pending} className={`flex-1 ${btnPrimary}`}>저장</button>
+        <button type="button" onClick={onCancel} className={btnSecondary}>취소</button>
+        {onDelete && <button type="button" onClick={onDelete} className={btnDanger}>삭제</button>}
       </div>
     </form>
   );
@@ -288,9 +288,7 @@ function Comments({ slotId }: { slotId: string }) {
               {c.body}
             </span>
             {c.user_id === me && (
-              <button type="button" className={deleteButton} aria-label="내 의견 삭제" onClick={() => run(() => deleteRow(supabase, "slot_comments", c.id))}>
-                삭제
-              </button>
+              <TrashButton label="내 의견 삭제" onClick={() => run(() => deleteRow(supabase, "slot_comments", c.id))} />
             )}
           </li>
         ))}
@@ -299,9 +297,9 @@ function Comments({ slotId }: { slotId: string }) {
         <div className="flex items-end gap-2">
           <label className="block min-w-0 flex-1 space-y-1">
             <span className="sr-only">의견 내용</span>
-            <textarea {...v.field("body")} className={`${input} text-sm`} rows={1} required maxLength={200} placeholder="의견 남기기 (200자)" value={body} onChange={(e) => setBody(e.target.value)} />
+            <textarea {...v.field("body")} className={fieldArea} rows={1} required maxLength={200} placeholder="의견 남기기 (200자)" value={body} onChange={(e) => setBody(e.target.value)} />
           </label>
-          <button type="submit" className={secondaryButton}>등록</button>
+          <button type="submit" className={btnSecondary}>등록</button>
         </div>
         <FieldError id={v.errorId("body")} message={v.errors.body} />
       </form>

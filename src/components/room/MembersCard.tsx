@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import FieldError from "@/components/FieldError";
 import { useRoomContext } from "@/components/room/RoomContext";
-import { cardBox, cardHead } from "@/components/room/desk/ui";
+import { cardBox, cardHead, pill } from "@/components/room/desk/ui";
 import { btnDanger, btnPrimary, btnSecondary, fieldHint, fieldInput, fieldLabel } from "@/components/shell/ui";
 import { deleteTrip, leaveTrip, renameMe } from "@/lib/db";
 import { useValidation } from "@/lib/validation";
@@ -39,7 +39,6 @@ export default function MembersCard() {
     if (await run(() => deleteTrip(supabase, data.trip.id))) router.push("/");
   };
 
-  const pill = "inline-block whitespace-nowrap rounded-lg px-2 py-[3px] text-xs font-medium leading-normal";
 
   return (
     <section className={`${cardBox} space-y-4`} aria-label="참여자">

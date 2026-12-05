@@ -11,6 +11,17 @@ export const tableCard = "rounded-2xl border border-(--f-line) bg-(--f-card) px-
 export const tableHead = "hidden items-center gap-3 py-2.5 text-xs font-medium text-(--f-mute) lg:flex";
 export const tableRow = "mt-2 flex flex-col items-stretch gap-1.5 rounded-xl border border-(--f-line) bg-(--f-bg) p-3.5 text-sm lg:mt-0 lg:flex-row lg:items-center lg:gap-3 lg:rounded-none lg:border-0 lg:border-t lg:bg-transparent lg:p-0 lg:py-[13px]";
 
+/** 배지 (Figma 부품 24:220): 색은 tone 으로 */
+export const pill = "inline-block whitespace-nowrap rounded-lg px-2 py-[3px] text-xs font-medium leading-normal";
+export const pillTone = {
+  brand: "bg-(--f-brand-50) text-(--f-brand)",
+  ok: "bg-(--f-ok-50) text-(--f-ok)",
+  gray: "bg-(--f-gray) text-(--f-sub)",
+};
+
+/** 라디오·체크박스 선택 칸 (Figma 부품 칩·구간 버튼처럼 켜지면 파란 테두리 + 연한 파랑) */
+export const choiceBox = "flex cursor-pointer items-center gap-3 rounded-xl border border-(--f-line) bg-(--f-card) px-4 py-3 text-sm font-medium text-(--f-text) transition-colors has-[:checked]:border-(--f-brand) has-[:checked]:bg-(--f-brand-50) has-[:checked]:text-(--f-brand) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--f-brand) [&_input]:accent-(--f-brand)";
+
 export const cardHead = (title: string, note?: string) => (
   <div className="flex items-center gap-3 leading-normal">
     <h3 className="flex-1 text-base font-bold">{title}</h3>

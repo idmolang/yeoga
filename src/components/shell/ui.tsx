@@ -25,5 +25,8 @@ export function LinkButton({ href, children, variant = "primary", className = ""
 }
 
 export const fieldLabel = "text-xs font-medium leading-normal text-(--f-sub)";
-export const fieldInput = "h-12 w-full rounded-xl border border-(--f-line) bg-(--f-card) px-4 text-[15px] text-(--f-text) outline-none transition placeholder:text-(--f-mute) focus:border-(--f-brand) focus:ring-2 focus:ring-(--f-brand-100)";
+const fieldBox = "w-full rounded-xl border border-(--f-line) bg-(--f-card) px-4 text-[15px] text-(--f-text) outline-none transition placeholder:text-(--f-mute) focus:border-(--f-brand) focus:ring-2 focus:ring-(--f-brand-100) aria-[invalid=true]:border-(--f-err)";
+export const fieldInput = `h-12 ${fieldBox}`;
+/** 여러 줄 입력칸 (입력칸과 같은 모양) */
+export const fieldArea = `py-3 leading-[1.6] ${fieldBox}`;
 export const fieldHint = "text-xs leading-normal text-(--f-mute)";

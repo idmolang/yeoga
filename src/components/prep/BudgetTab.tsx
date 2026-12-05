@@ -7,9 +7,9 @@ import { useState, type FormEvent } from "react";
 import AddPanel from "@/components/AddPanel";
 import FieldError from "@/components/FieldError";
 import { wonKo } from "@/components/room/desk/format";
-import { AddButton, openAdd, PageTitle, TrashButton, tableCard, tableHead, tableRow } from "@/components/room/desk/ui";
+import { AddButton, choiceBox, openAdd, PageTitle, TrashButton, tableCard, tableHead, tableRow } from "@/components/room/desk/ui";
 import { useRoomContext } from "@/components/room/RoomContext";
-import { card, choice, fieldLabel, input, primaryButton } from "@/components/styles";
+import { btnPrimary, fieldInput, fieldLabel } from "@/components/shell/ui";
 import { summarizeBudget } from "@/lib/budget";
 import { deleteRow, insertRow } from "@/lib/db";
 import { BUDGET_CATEGORIES, sortExpenses } from "@/lib/sort";
@@ -65,12 +65,12 @@ export default function BudgetTab() {
 
   const addPanel = (
       <AddPanel id="add-budget" title="예산 · 지출 기록하기">
-      <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-label="예산·지출 추가">
+      <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className="space-y-4" aria-label="예산·지출 추가">
         <fieldset>
           <legend className={`mb-2 ${fieldLabel}`}>구분</legend>
           <div className="grid grid-cols-2 gap-2">
             {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
-              <label key={k} className={choice}>
+              <label key={k} className={choiceBox}>
                 <input type="radio" name="kind" required checked={form.kind === k} onChange={() => set("kind", k)} />
                 {KIND_LABEL[k]}
               </label>
@@ -78,17 +78,17 @@ export default function BudgetTab() {
           </div>
         </fieldset>
         <div className="space-y-1">
-          <label className="block space-y-1">
+          <label className="flex flex-col gap-1.5">
             <span className={fieldLabel}>항목</span>
-            <input {...v.field("title")} className={input} required maxLength={30} placeholder="예: KTX 왕복" value={form.title} onChange={(e) => set("title", e.target.value)} />
+            <input {...v.field("title")} className={fieldInput} required maxLength={30} placeholder="예: KTX 왕복" value={form.title} onChange={(e) => set("title", e.target.value)} />
           </label>
           <FieldError id={v.errorId("title")} message={v.errors.title} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="block space-y-1">
+            <label className="flex flex-col gap-1.5">
               <span className={fieldLabel}>카테고리</span>
-              <select {...v.field("category")} className={input} required value={form.category} onChange={(e) => set("category", e.target.value as BudgetCategory)}>
+              <select {...v.field("category")} className={fieldInput} required value={form.category} onChange={(e) => set("category", e.target.value as BudgetCategory)}>
                 <option value="" disabled>선택</option>
                 {BUDGET_CATEGORIES.map((c) => (
                   <option key={c} value={c}>{LABELS.budgetCategory[c]}</option>
@@ -98,9 +98,9 @@ export default function BudgetTab() {
             <FieldError id={v.errorId("category")} message={v.errors.category} />
           </div>
           <div className="space-y-1">
-            <label className="block space-y-1">
+            <label className="flex flex-col gap-1.5">
               <span className={fieldLabel}>금액 (원)</span>
-              <input {...v.field("amount")} type="number" inputMode="numeric" className={input} required min={1} step={1} placeholder="0" value={form.amount} onChange={(e) => set("amount", e.target.value)} />
+              <input {...v.field("amount")} type="number" inputMode="numeric" className={fieldInput} required min={1} step={1} placeholder="0" value={form.amount} onChange={(e) => set("amount", e.target.value)} />
             </label>
             <FieldError id={v.errorId("amount")} message={v.errors.amount} />
           </div>
@@ -109,9 +109,9 @@ export default function BudgetTab() {
         {form.kind === "actual" && (
           <>
             <div className="space-y-1">
-              <label className="block space-y-1">
+              <label className="flex flex-col gap-1.5">
                 <span className={fieldLabel}>결제한 사람</span>
-                <select {...v.field("paidBy")} className={input} required value={form.paidBy} onChange={(e) => set("paidBy", e.target.value)}>
+                <select {...v.field("paidBy")} className={fieldInput} required value={form.paidBy} onChange={(e) => set("paidBy", e.target.value)}>
                   <option value="" disabled>선택</option>
                   {going.map((m) => (
                     <option key={m.user_id} value={m.user_id}>{m.display_name}</option>
@@ -124,7 +124,7 @@ export default function BudgetTab() {
               <legend className={`mb-2 ${fieldLabel}`}>함께 쓴 사람 ({form.sharedWith.size}명이 나눠 내요)</legend>
               <div className="grid grid-cols-2 gap-2">
                 {going.map((m) => (
-                  <label key={m.user_id} className={choice}>
+                  <label key={m.user_id} className={choiceBox}>
                     <input type="checkbox" name="sharedWith" checked={form.sharedWith.has(m.user_id)} onChange={() => toggleShare(m.user_id)} aria-describedby={v.errorId("sharedWith")} />
                     {m.display_name}
                   </label>
@@ -134,7 +134,7 @@ export default function BudgetTab() {
             </fieldset>
           </>
         )}
-        <button type="submit" className={`w-full ${primaryButton}`}>{KIND_LABEL[form.kind]} 추가</button>
+        <button type="submit" className={`w-full ${btnPrimary}`}>{KIND_LABEL[form.kind]} 추가</button>
       </form>
       </AddPanel>
   );

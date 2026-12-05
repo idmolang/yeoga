@@ -17,7 +17,7 @@
 - [x] 2. 멤버 카드
 - [x] 3. 확정하기
 - [x] 4. 초대 패널
-- [ ] 5. 준비 탭 입력 폼 + AddPanel 새 모양
+- [x] 5. 준비 탭 입력 폼 + AddPanel 새 모양
 - [ ] 6. 내 응답 폼 + BottomCTA
 - [ ] 7. FieldError·EmptyState
 - [ ] 8. 옛 파일·클래스 삭제, src 검색 0개 확인, lint·build

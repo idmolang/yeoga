@@ -6,9 +6,9 @@
 import { useState, type FormEvent } from "react";
 import AddPanel from "@/components/AddPanel";
 import FieldError from "@/components/FieldError";
-import { AddButton, CheckBox, openAdd, PageTitle, TrashButton, tableHead, tableRow } from "@/components/room/desk/ui";
+import { AddButton, CheckBox, choiceBox, openAdd, PageTitle, TrashButton, tableHead, tableRow } from "@/components/room/desk/ui";
 import { useRoomContext } from "@/components/room/RoomContext";
-import { card, choice, fieldLabel, input, primaryButton } from "@/components/styles";
+import { btnPrimary, fieldInput, fieldLabel } from "@/components/shell/ui";
 import { deleteRow, insertRow, updateRow } from "@/lib/db";
 import { groupPacking } from "@/lib/sort";
 import { useValidation } from "@/lib/validation";
@@ -56,7 +56,7 @@ export default function PackingTab() {
 
   const addPanel = (
       <AddPanel id="add-packing" title="준비물 추가하기">
-      <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-label="준비물 추가">
+      <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className="space-y-4" aria-label="준비물 추가">
         <fieldset>
           <legend className={`mb-2 ${fieldLabel}`}>공용/개인</legend>
           <div className="grid grid-cols-2 gap-2">
@@ -64,7 +64,7 @@ export default function PackingTab() {
               [false, "개인 (내가 챙길 것)"],
               [true, "공용 (하나면 됨)"],
             ].map(([value, label]) => (
-              <label key={String(value)} className={choice}>
+              <label key={String(value)} className={choiceBox}>
                 <input type="radio" name="shared" required checked={form.shared === value} onChange={() => setForm({ ...form, shared: value as boolean })} />
                 <span className="text-sm">{label}</span>
               </label>
@@ -73,16 +73,16 @@ export default function PackingTab() {
         </fieldset>
         <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
           <div className="space-y-1">
-            <label className="block space-y-1">
+            <label className="flex flex-col gap-1.5">
               <span className={fieldLabel}>준비물</span>
-              <input {...v.field("name")} className={input} required maxLength={30} placeholder="예: 우산" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <input {...v.field("name")} className={fieldInput} required maxLength={30} placeholder="예: 우산" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </label>
             <FieldError id={v.errorId("name")} message={v.errors.name} />
           </div>
           <div className="space-y-1">
-            <label className="block space-y-1">
+            <label className="flex flex-col gap-1.5">
               <span className={fieldLabel}>분류</span>
-              <select {...v.field("category")} className={input} required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+              <select {...v.field("category")} className={fieldInput} required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                 <option value="" disabled>선택</option>
                 {PACKING_GROUPS.map((g) => (
                   <option key={g} value={g}>{g}</option>
@@ -92,7 +92,7 @@ export default function PackingTab() {
             <FieldError id={v.errorId("category")} message={v.errors.category} />
           </div>
         </div>
-        <button type="submit" className={`w-full ${primaryButton}`}>준비물 추가</button>
+        <button type="submit" className={`w-full ${btnPrimary}`}>준비물 추가</button>
       </form>
       </AddPanel>
   );

@@ -9,7 +9,7 @@ import FieldError from "@/components/FieldError";
 import BookingLinks from "@/components/prep/BookingLinks";
 import { AddButton, CheckBox, openAdd, PageTitle, TrashButton, tableCard, tableHead, tableRow } from "@/components/room/desk/ui";
 import { useRoomContext } from "@/components/room/RoomContext";
-import { card, fieldLabel, input, primaryButton } from "@/components/styles";
+import { btnPrimary, fieldInput, fieldLabel } from "@/components/shell/ui";
 import { kindOfTodo } from "@/lib/booking";
 import { addDays, ddayLabel } from "@/lib/date";
 import { deleteRow, insertRow, updateRow } from "@/lib/db";
@@ -44,25 +44,25 @@ export default function TodoTab() {
 
   const addPanel = (
       <AddPanel id="add-todo" title="할 일 추가하기">
-      <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className={card} aria-label="할 일 추가">
+      <form noValidate onSubmit={handleSubmit} onChangeCapture={v.clearOnChange} className="space-y-4" aria-label="할 일 추가">
         <div className="space-y-1">
-          <label className="block space-y-1">
+          <label className="flex flex-col gap-1.5">
             <span className={fieldLabel}>할 일</span>
-            <input {...v.field("title")} className={input} required maxLength={50} placeholder="예: 렌터카 보험 확인" value={form.title} onChange={(e) => set("title", e.target.value)} />
+            <input {...v.field("title")} className={fieldInput} required maxLength={50} placeholder="예: 렌터카 보험 확인" value={form.title} onChange={(e) => set("title", e.target.value)} />
           </label>
           <FieldError id={v.errorId("title")} message={v.errors.title} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="block space-y-1">
+            <label className="flex flex-col gap-1.5">
               <span className={fieldLabel}>마감일 (선택)</span>
-              <input {...v.field("dueDate")} type="date" className={input} max={maxDue} value={form.dueDate} onChange={(e) => set("dueDate", e.target.value)} />
+              <input {...v.field("dueDate")} type="date" className={fieldInput} max={maxDue} value={form.dueDate} onChange={(e) => set("dueDate", e.target.value)} />
             </label>
             <FieldError id={v.errorId("dueDate")} message={v.errors.dueDate} />
           </div>
-          <label className="block space-y-1">
+          <label className="flex flex-col gap-1.5">
             <span className={fieldLabel}>담당자 (선택)</span>
-            <select className={input} name="assignee" value={form.assignee} onChange={(e) => set("assignee", e.target.value)}>
+            <select className={fieldInput} name="assignee" value={form.assignee} onChange={(e) => set("assignee", e.target.value)}>
               <option value="">정하지 않음</option>
               {going.map((m) => (
                 <option key={m.user_id} value={m.user_id}>{m.display_name}</option>
@@ -70,7 +70,7 @@ export default function TodoTab() {
             </select>
           </label>
         </div>
-        <button type="submit" className={`w-full ${primaryButton}`}>할 일 추가</button>
+        <button type="submit" className={`w-full ${btnPrimary}`}>할 일 추가</button>
       </form>
       </AddPanel>
   );
