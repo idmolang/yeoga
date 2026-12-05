@@ -5,8 +5,8 @@
 // 카카오톡 공유를 붙일 때는 Kakao SDK 를 불러온 뒤 이 배열에 { id: "kakao", ... } 하나만 추가하면 된다.
 
 import { useState, useSyncExternalStore } from "react";
-import Icon from "@/components/Icon";
-import { muted } from "@/components/styles";
+import { cardBox } from "@/components/room/desk/ui";
+import { btnPrimary, btnSecondary, fieldHint, fieldLabel } from "@/components/shell/ui";
 import { inviteMessage, inviteUrl } from "@/lib/share";
 import type { TripRow } from "@/types/db";
 
@@ -66,39 +66,33 @@ export default function InvitePanel({ trip, onClose }: { trip: TripRow; onClose?
   const actions = SHARE_ACTIONS.filter((a) => !a.available || (isClient && a.available()));
 
   return (
-    <section className="invite-panel space-y-5" aria-labelledby="invite-title">
-      <div className="flex items-start justify-between gap-2">
+    <section className={`${cardBox} space-y-4`} aria-labelledby="invite-title">
+      <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <span className="eyebrow mb-3"><Icon name="chat" className="size-4" />함께할 친구를 불러요</span>
-          <h2 id="invite-title" className="text-2xl font-bold leading-snug tracking-[-0.02em]">단톡방에<br />링크를 보내 주세요</h2>
-          <p className={muted}>링크를 받은 사람은 로그인 후 바로 참여할 수 있어요.</p>
+          <h2 id="invite-title" className="text-base font-bold leading-normal text-(--f-text)">단톡방에 초대 링크를 보내 주세요</h2>
+          <p className="text-sm text-(--f-sub)">링크를 받은 사람은 로그인 후 바로 참여할 수 있어요.</p>
         </div>
         {onClose && (
-          <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-sm text-text-tertiary hover:bg-surface-sunken">
+          <button type="button" onClick={onClose} className="shrink-0 rounded-lg px-2 py-1 text-sm text-(--f-mute) transition-colors hover:bg-(--f-gray) hover:text-(--f-text)">
             닫기
           </button>
         )}
       </div>
-      <label className="block space-y-1">
-        <span className="text-sm font-semibold text-text-secondary">초대 문구</span>
-        <textarea className="w-full resize-none rounded-2xl bg-surface-sunken p-5 text-[15px] leading-[1.6]" rows={4} readOnly value={message} onFocus={(e) => e.currentTarget.select()} />
+      <label className="flex flex-col gap-1.5">
+        <span className={fieldLabel}>초대 문구</span>
+        <textarea className="w-full resize-none rounded-xl border border-(--f-line) bg-(--f-bg) px-4 py-3 text-[15px] leading-[1.6] text-(--f-text) outline-none focus:border-(--f-brand) focus:ring-2 focus:ring-(--f-brand-100)" rows={4} readOnly value={message} onFocus={(e) => e.currentTarget.select()} />
       </label>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex flex-wrap gap-2">
         {actions.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            className={`${a.primary ? "col-span-2 bg-brand-600 text-white" : "bg-surface-sunken text-foreground"} min-h-14 rounded-xl text-base font-semibold transition-colors`}
-            onClick={() => a.run({ url, message, copy })}
-          >
+          <button key={a.id} type="button" className={a.primary ? btnPrimary : btnSecondary} onClick={() => a.run({ url, message, copy })}>
             {a.label}
           </button>
         ))}
       </div>
-      <p role="status" className={notice ? "text-sm text-brand-text" : "sr-only"}>
+      <p role="status" className={notice ? "text-sm font-medium text-(--f-brand)" : "sr-only"}>
         {notice}
       </p>
-      <p className={muted}>링크를 아는 사람은 누구나 참여할 수 있어요. 연락처·계좌번호는 적지 마세요.</p>
+      <p className={fieldHint}>링크를 아는 사람은 누구나 참여할 수 있어요. 연락처·계좌번호는 적지 마세요.</p>
     </section>
   );
 }
