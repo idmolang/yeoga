@@ -15,7 +15,7 @@
 
 - [x] 1. 대시보드 일부 → DeskDashboard 안으로, Dashboard.tsx 삭제
 - [x] 2. 멤버 카드
-- [ ] 3. 확정하기
+- [x] 3. 확정하기
 - [ ] 4. 초대 패널
 - [ ] 5. 준비 탭 입력 폼 + AddPanel 새 모양
 - [ ] 6. 내 응답 폼 + BottomCTA
